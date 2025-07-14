@@ -37,19 +37,24 @@ struct Catalog: View{
             Text(catalogTitle)
                 .font(.system(size : 32))
                 .fontWeight(.semibold)
-            Section
-            ScrollView(.horizontal , showsIndicators: false){
-                HStack(spacing: 14){
-                    PresetsView()
-                    PresetsView()
-                    PresetsView()
+            List {
+                Section(header: Text("Presets")
+                    .font(.system(size: 20))
+                    .fontWeight(.semibold)
+                    .foregroundStyle(.white)){
+                    ScrollView(.horizontal , showsIndicators: false){
+                        HStack(spacing: 14){
+                            PresetsView()
+                            PresetsView()
+                            PresetsView()
+                        }
+                    }
                 }
             }
+            
         }
-        
     }
 }
-
 #Preview {
     Catalog()
 }
