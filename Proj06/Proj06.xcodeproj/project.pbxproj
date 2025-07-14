@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXFileReference section */
-		80D80B672E25735D00C79862 /* Proj06.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Proj06.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		80D80B672E25735D00C79862 /* Proj06.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; name = Proj06.app; path = "/Users/lucca/Desktop/Proj06/Proj06/build/Debug-iphoneos/Proj06.app"; sourceTree = "<absolute>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -33,16 +33,7 @@
 			isa = PBXGroup;
 			children = (
 				80D80B692E25735D00C79862 /* Proj06 */,
-				80D80B682E25735D00C79862 /* Products */,
 			);
-			sourceTree = "<group>";
-		};
-		80D80B682E25735D00C79862 /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				80D80B672E25735D00C79862 /* Proj06.app */,
-			);
-			name = Products;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -95,7 +86,7 @@
 			mainGroup = 80D80B5E2E25735D00C79862;
 			minimizedProjectReferenceProxies = 1;
 			preferredProjectObjectVersion = 77;
-			productRefGroup = 80D80B682E25735D00C79862 /* Products */;
+			productRefGroup = 80D80B5E2E25735D00C79862;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
