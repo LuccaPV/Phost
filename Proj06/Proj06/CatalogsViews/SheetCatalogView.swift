@@ -7,7 +7,7 @@
 import SwiftUI
 import Foundation
 
-struct Catalog: View{
+struct CatalogView: View{
     @StateObject var viewModel = TagsViewModel()
     @State var selectedImage: Image? = Image("ImagemTeste")
     var imageWidth: CGFloat = 156
@@ -80,5 +80,5 @@ struct Catalog: View{
         }
     }
 #Preview {
-    Catalog()
+    CatalogView()
 }
