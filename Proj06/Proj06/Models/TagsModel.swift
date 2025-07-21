@@ -28,8 +28,3 @@ struct TagsModel{
     }
 }
 
-var tags: [TagsModel] = [
-    TagsModel( name: "Feliz", isChecked: false, color: .yellowTag),
-    TagsModel( name: "Paia" , isChecked: false, color: .blueTag)
-    ]
-

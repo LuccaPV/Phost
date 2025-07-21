@@ -8,11 +8,16 @@ import SwiftUI
 import Foundation
 
 struct TagView: View{
-    var tagEx: TagsModel = tags[1]
+    @StateObject var viewModel = TagsViewModel()
     var body: some View{
-        RoundedRectangle(cornerRadius: 22)
-            .frame(width: 136 , height: 24)
-            .foregroundStyle(tagEx.color)
+        ZStack(){
+            RoundedRectangle(cornerRadius: 22)
+                .frame(width: 136 , height: 24)
+                .foregroundStyle(viewModel.tags.first?.color ?? .red)
+            Text("\(viewModel.tags.first?.name ?? "  ")")
+                .font(.system(size: 18))
+                .fontWeight(.semibold)
+        }
     }
 }
 

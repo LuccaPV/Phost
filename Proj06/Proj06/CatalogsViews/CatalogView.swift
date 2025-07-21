@@ -8,6 +8,7 @@ import SwiftUI
 import Foundation
 
 struct Catalog: View{
+    @StateObject var viewModel = TagsViewModel()
     @State var selectedImage: Image? = Image("ImagemTeste")
     var imageWidth: CGFloat = 156
     var imageHeight: CGFloat = 130
@@ -68,17 +69,16 @@ struct Catalog: View{
                     .font(.system(size: 24))
                     .fontWeight(.semibold)
                     .foregroundStyle(.white)){
-                        List(selectedTag, id: \.self) {
-                                    Text("\($0)")
+                            ForEach(viewModel.tags , id:\.id){tag in
+                                if tag.isChecked{
+                                    TagView()
                                 }
-                        .environment(\.editMode, .constant(EditMode.active))
+                            }
+                        }
                     }
-                
             }
-            
         }
     }
-}
 #Preview {
     Catalog()
 }
