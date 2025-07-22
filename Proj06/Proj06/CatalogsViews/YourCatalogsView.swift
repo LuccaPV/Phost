@@ -11,29 +11,29 @@ struct YourCatalogsView: View{
     let paddingValue: Int = 40
     var body: some View{
         NavigationStack(){
-            Grid{
-                GridRow{
-                    HStack{
-                        NavigationLink{
-                            EmptyView()} label: {
-                                RoundedRectangle(cornerRadius: 20)
-                                    .frame(width: 140 , height: 110)
-                            }
-                        Spacer()
+            ScrollView(showsIndicators: false){
+                Grid{
+                    GridRow{
+                        HStack{
+                            NavigationLink{
+                                EmptyView()} label: {
+                                    CatalogView()
+                                }
+                            Spacer()
+                            NavigationLink{
+                                EmptyView()} label: {
+                                    CatalogView()
+                                }
+                        }
+                    }
+                    .padding(.bottom, 30)
+                    GridRow{
                         NavigationLink{
                             EmptyView()} label: {
                                 RoundedRectangle(cornerRadius: 20)
                                     .frame(width: 140 , height: 110)
                             }
                     }
-                }
-                .padding(.bottom, 30)
-                GridRow{
-                    NavigationLink{
-                        EmptyView()} label: {
-                            RoundedRectangle(cornerRadius: 20)
-                                .frame(width: 140 , height: 110)
-                        }
                 }
             }
             .padding(16)

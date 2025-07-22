@@ -17,18 +17,17 @@ struct CatalogView: View{
                     .frame(width: 140 , height: 110)
                     .foregroundStyle(Color.complementar)
                 VStack(){
-                    HStack(){
-                        ScrollView(.horizontal, showsIndicators: false){
+                    ScrollView(.horizontal, showsIndicators: false){
+                        HStack(spacing: 5){
                             ForEach(tagsViewModel.tags , id:\.id){tag in
                                 if tag.isChecked{
                                     TagView()
                                 }
                             }
-                            .padding(.top , 5)
-                            .padding(.leading , 15)
                         }
+                        .padding(.top , 5)
+                        .padding(.leading , 20)
                     }
-
                     //Image{
                     viewModel.catalogs.first?.imageShown
                         .resizable()
@@ -37,8 +36,8 @@ struct CatalogView: View{
                             RoundedRectangle(cornerRadius: 6))
                     //}
                 }
-                .frame(width: 130 , height: 110)
-                .background(.red)
+                .frame(width: 140 , height: 110)
+                .clipShape(RoundedRectangle(cornerRadius: 20))
             }
             Text(viewModel.catalogs.first?.title ?? " ")
                 .font(.system(size: 24))
@@ -47,7 +46,7 @@ struct CatalogView: View{
         
     }
 }
-    
+
 
 
 #Preview {
