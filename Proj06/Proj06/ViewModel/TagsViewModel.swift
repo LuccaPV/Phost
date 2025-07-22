@@ -11,7 +11,7 @@ class TagsViewModel: ObservableObject{
     
     @Published var tags: [TagsModel] = [
         TagsModel( name: "Feliz", isChecked: true, color: .yellowTag),
-        TagsModel( name: "Paia" , isChecked: false, color: .greenTag) ,
-        TagsModel( name: "Loucura", isChecked: false, color: .blueTag)
+        TagsModel( name: "Paia" , isChecked: true, color: .greenTag) ,
+        TagsModel( name: "Loucura", isChecked: true, color: .blueTag)
         ]
 }

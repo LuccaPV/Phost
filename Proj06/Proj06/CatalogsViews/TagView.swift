@@ -1,4 +1,11 @@
 //
+//  TagView.swift
+//  Proj06
+//
+//  Created by Lucca Pivoto on 22/07/25.
+//
+
+//
 //  Tags.swift
 //  Proj06
 //
@@ -10,16 +17,15 @@ import Foundation
 struct TagView: View{
     @StateObject var viewModel = TagsViewModel()
     var body: some View{
-        ZStack(){
-            RoundedRectangle(cornerRadius: 22)
-                .frame(width: 136 , height: 24)
-                .foregroundStyle(viewModel.tags.first?.color ?? .red)
-            Text("\(viewModel.tags.first?.name ?? "  ")")
-                .font(.system(size: 18))
-                .fontWeight(.semibold)
+            ZStack(){
+                HStack{
+                    RoundedRectangle(cornerRadius: 22)
+                        .frame(width: 43 , height: 13)
+                        .foregroundStyle(viewModel.tags.first?.color ?? .red)
+                }
+            }
         }
     }
-}
 
 #Preview {
     TagView()

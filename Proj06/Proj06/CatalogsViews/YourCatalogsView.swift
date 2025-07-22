@@ -17,13 +17,13 @@ struct YourCatalogsView: View{
                         NavigationLink{
                             EmptyView()} label: {
                                 RoundedRectangle(cornerRadius: 20)
-                                    .frame(width: 100 , height: 100)
+                                    .frame(width: 140 , height: 110)
                             }
                         Spacer()
                         NavigationLink{
                             EmptyView()} label: {
                                 RoundedRectangle(cornerRadius: 20)
-                                    .frame(width: 100 , height: 100)
+                                    .frame(width: 140 , height: 110)
                             }
                     }
                 }
@@ -32,7 +32,7 @@ struct YourCatalogsView: View{
                     NavigationLink{
                         EmptyView()} label: {
                             RoundedRectangle(cornerRadius: 20)
-                                .frame(width: 100 , height: 100)
+                                .frame(width: 140 , height: 110)
                         }
                 }
             }

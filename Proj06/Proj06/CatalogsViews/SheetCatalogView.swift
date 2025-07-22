@@ -7,7 +7,8 @@
 import SwiftUI
 import Foundation
 
-struct CatalogView: View{
+struct SheetCatalogView: View{
+    @State var showTags: Bool = false
     @StateObject var viewModel = TagsViewModel()
     @State var selectedImage: Image? = Image("ImagemTeste")
     var imageWidth: CGFloat = 156
@@ -69,9 +70,16 @@ struct CatalogView: View{
                     .font(.system(size: 24))
                     .fontWeight(.semibold)
                     .foregroundStyle(.white)){
+                        Button {
+                            showTags.toggle()
+                        }
+                        
+                        label: {Image(systemName: "chevron.down")
+                        }
+                        .contextMenu{
                             ForEach(viewModel.tags , id:\.id){tag in
                                 if tag.isChecked{
-                                    TagView()
+                                    SheetTagView()
                                 }
                             }
                         }
@@ -79,6 +87,8 @@ struct CatalogView: View{
             }
         }
     }
+}
+
 #Preview {
-    CatalogView()
+    SheetCatalogView()
 }
