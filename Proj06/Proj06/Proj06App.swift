@@ -11,7 +11,11 @@ import SwiftUI
 struct Proj06App: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            YourCatalogsView()
         }
     }
+}
+
+#Preview(){
+    YourCatalogsView()
 }

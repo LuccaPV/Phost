@@ -10,6 +10,7 @@ import Foundation
 
 struct TagsModel{
     
+    @State var attachedTags: UUID
     let id : UUID = UUID()
     let name : String
     let isChecked : Bool

@@ -12,33 +12,13 @@ struct YourCatalogsView: View{
     var body: some View{
         NavigationStack(){
             ScrollView(showsIndicators: false){
-                Grid{
-                    GridRow{
-                        HStack{
-                            NavigationLink{
-                                EmptyView()} label: {
-                                    CatalogView()
-                                }
-                            Spacer()
-                            NavigationLink{
-                                EmptyView()} label: {
-                                    CatalogView()
-                                }
-                        }
-                    }
-                    .padding(.bottom, 30)
-                    GridRow{
-                        NavigationLink{
-                            EmptyView()} label: {
-                                RoundedRectangle(cornerRadius: 20)
-                                    .frame(width: 140 , height: 110)
-                            }
-                    }
-                }
+//                LazyVGrid(columns: [GridItem(.flexible(minimum: 2, maximum: 10))], spacing: 30){
+//                    ForEach(CatalogView(), id: \.self){
+//                        CatalogView() in
+//                    }
+//                }.frame(width: 500 , height: 500)
             }
-            .padding(16)
-            Spacer()
-            .navigationTitle("Yor catalogs")
+            .navigationTitle("Your catalogs")
                 .toolbar{
                     ToolbarItem(placement: .topBarTrailing){
                         Image(systemName: "square.grid.2x2")
@@ -46,17 +26,24 @@ struct YourCatalogsView: View{
                             .foregroundStyle(Color.gray)
                     }
                     ToolbarItem(placement: .topBarTrailing){
-                        Image(systemName: "plus.app.fill")
-                            .font(.system(size: 32))
-                            .foregroundStyle(Color.highlight)
+                        NavigationLink() {
+                            SheetCatalogView()
+                        }label: {
+                            Image(systemName: "plus.app.fill")
+                                .font(.system(size: 32))
+                                .foregroundStyle(Color.highlight)
+                        }
                     }
                 }
-            
-            
-            
         }
+       
+
     }
+    
 }
+
+
+
 
 
 

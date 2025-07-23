@@ -8,14 +8,11 @@ import SwiftUI
 import Foundation
 
 struct SheetCatalogView: View{
-    @State var showTags: Bool = false
     @StateObject var viewModel = TagsViewModel()
-    @State var selectedImage: Image? = Image("ImagemTeste")
+    @StateObject var catalogViewModel = CatalogViewModel()
     var imageWidth: CGFloat = 156
     var imageHeight: CGFloat = 130
-    @State var catalogTitle: String = ""
     let limitTxt: Int = 20
-    @State var selectedTag: [String] = ["aaaa" , "aaaaa"]
     
     var body: some View {
         VStack{
@@ -27,8 +24,8 @@ struct SheetCatalogView: View{
                     .frame(width: 234 , height: 186)
                     .foregroundStyle(.complementar)
                 VStack(){
-                    if let selectedImage{
-                        selectedImage
+                    if catalogViewModel.selectedImage != nil{
+                        catalogViewModel.selectedImage?
                             .resizable()
                             .frame(width: imageWidth, height: imageHeight)
                             .clipShape(RoundedRectangle(cornerRadius: 6))
@@ -38,7 +35,7 @@ struct SheetCatalogView: View{
                         .font(.system(size : 13))
                 }
             }
-            Text(catalogTitle.isEmpty ? " " : catalogTitle)
+            Text(catalogViewModel.catalogTitle)
                 .font(.system(size : 32))
                 .fontWeight(.semibold)
             List{
@@ -60,9 +57,9 @@ struct SheetCatalogView: View{
                     .font(.system(size: 24))
                     .fontWeight(.semibold)
                     .foregroundStyle(.white)){
-                        TextField("Write something (15 max)", text: $catalogTitle)
-                            .onChange(of: catalogTitle, {
-                                catalogTitle = String(catalogTitle.prefix(limitTxt))
+                        TextField("Write something (15 max)", text: $catalogViewModel.catalogTitle)
+                            .onChange(of: catalogViewModel.catalogTitle, {
+                                catalogViewModel.catalogTitle = String(catalogViewModel.catalogTitle.prefix(limitTxt))
                             })
                     }
                 Section(header: Text("Catalog Tags")
@@ -71,7 +68,7 @@ struct SheetCatalogView: View{
                     .fontWeight(.semibold)
                     .foregroundStyle(.white)){
                         Button {
-                            showTags.toggle()
+                            catalogViewModel.showTags.toggle()
                         }
                         
                         label: {Image(systemName: "chevron.down")
@@ -84,6 +81,20 @@ struct SheetCatalogView: View{
                             }
                         }
                     }
+            }
+            
+            .navigationTitle(Text("Create Your Catalog")
+                .font(.system(size: 24)))
+        }.toolbar(){
+            ToolbarItem(){
+                Button(){
+                    
+                }label: {
+                    Text("Create Catalog")
+                        .foregroundStyle(Color.highlight)
+                        .fontWeight(.bold)
+                }
+                
             }
         }
     }
