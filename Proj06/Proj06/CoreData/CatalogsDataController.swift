@@ -36,7 +36,7 @@ class CatalogsDataController {
         }
     }
     
-    func createCatalog(title: String, imageShown: Data, imagesAttached: Data, id: UUID, attachedTags: UUID ) -> Catalog {
+    func createCatalog(title: String, imageShown: Data, imagesAttached: [Data], id: UUID, attachedTags: UUID ) -> Catalog {
         let catalog = Catalog(context: viewContext)
         
         catalog.title = title

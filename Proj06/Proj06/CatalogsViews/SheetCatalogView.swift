@@ -86,19 +86,25 @@ struct SheetCatalogView: View{
             .navigationTitle(Text("Create Your Catalog")
                 .font(.system(size: 24)))
         }.toolbar(){
-            ToolbarItem(){
-                Button(){
-                    
+            ToolbarItem() {
+                Button() {
+                    catalogViewModel.createCatalogs(id: catalogViewModel.id, atachedTags: catalogViewModel.atachedTags,
+                        catalogTitle: catalogViewModel.catalogTitle,
+                        imagesAttached: catalogViewModel.dateVector,
+                        imageShown: catalogViewModel.selectedImage.pngData() ?? Data())
                 }label: {
                     Text("Create Catalog")
                         .foregroundStyle(Color.highlight)
                         .fontWeight(.bold)
                 }
-                
             }
+            
+        }.task{
+            catalogViewModel.vectorToData(catalogViewModel.attachedImages)
         }
     }
 }
+
 
 #Preview {
     SheetCatalogView()
