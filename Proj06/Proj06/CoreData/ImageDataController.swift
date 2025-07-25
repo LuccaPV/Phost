@@ -34,7 +34,7 @@ class ImageDataController {
         }
     }
     
-    func createImage(id: UUID, image: Data) -> Image {
+    func createImage(id: UUID, image: Data) -> UserImage {
         let image = UserImage(context: viewContext)
         
         image.id = id

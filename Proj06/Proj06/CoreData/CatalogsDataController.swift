@@ -11,7 +11,6 @@ import Foundation
 class CatalogsDataController {
     static let shared = CatalogsDataController()
     
-    
     let persistentContainer: NSPersistentContainer
     var viewContext: NSManagedObjectContext {
         persistentContainer.viewContext
@@ -26,6 +25,8 @@ class CatalogsDataController {
         }
     }
     
+    ///Esta função esta encarregada de salvaro estado atual da viewContext no coreData caso alguma alteração seja feita e caso não tenha sucesso, retorna o respectivo erro.
+    ///
     func saveContext() {
         if viewContext.hasChanges {
             do {
