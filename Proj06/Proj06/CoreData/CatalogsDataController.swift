@@ -9,6 +9,7 @@ import SwiftUI
 import Foundation
 
 class CatalogsDataController {
+    @Published var imageViewModel = ImageViewModel()
     static let shared = CatalogsDataController()
     
     let persistentContainer: NSPersistentContainer
@@ -37,12 +38,11 @@ class CatalogsDataController {
         }
     }
     
-    func createCatalog(title: String, imageShown: Data, imagesAttached: [Data], id: UUID, attachedTags: UUID ) -> Catalog {
+    func createCatalog(title: String, imageShown: Data, id: UUID, attachedTags: String) -> Catalog {
         let catalog = Catalog(context: viewContext)
         
         catalog.title = title
         catalog.imageShown = imageShown
-        catalog.imagesAttached = imagesAttached
         catalog.id = id
         catalog.attachedTags = attachedTags
         

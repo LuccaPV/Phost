@@ -29,11 +29,6 @@ struct CatalogView: View{
                         .padding(.leading , 20)
                     }
                     //Image{
-                    viewModel.catalogs.first?.imageShown
-                        .resizable()
-                        .frame(width: 100 , height: 73)
-                        .clipShape(
-                            RoundedRectangle(cornerRadius: 6))
                     //}
                 }
                 .frame(width: 140 , height: 110)

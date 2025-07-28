@@ -6,8 +6,18 @@
 //
 
 import Foundation
+import SwiftUI
 
-class ImageViewModel{
+class ImageViewModel: ObservableObject{
+    @Published var id: UUID = UUID()
+    @Published var userImage: Data? = nil
+    
+
+    func imageToData(_ userImage: UIImage) -> Data{
+        var result: Data = Data()
+        result = userImage.pngData() ?? Data()
+        return result
+    }
     
     
 }

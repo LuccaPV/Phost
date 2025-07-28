@@ -6,6 +6,7 @@
 //
 import CoreData
 import Foundation
+import SwiftUI
 
 class ImageDataController {
     static let shared = ImageDataController()
@@ -17,6 +18,7 @@ class ImageDataController {
     
     private init() {
         persistentContainer = NSPersistentContainer(name: "CatalogCoreData")
+        
         persistentContainer.loadPersistentStores { _, error in
             if let error = error {
                 fatalError("Core Data failed to load: \(error.localizedDescription)")
@@ -34,14 +36,31 @@ class ImageDataController {
         }
     }
     
-    func createImage(id: UUID, image: Data) -> UserImage {
+    func createImage(id: UUID, attachedImage: Data) -> UserImage {
         let image = UserImage(context: viewContext)
         
         image.id = id
-        image.image = image
+        image.image = attachedImage
         
         
         saveContext()
         return image
     }
+    func fetchAllImages() -> [UserImage] {
+        let fetchRequest: NSFetchRequest<UserImage> = UserImage.fetchRequest()
+        
+        do{
+            let result = try viewContext.fetch(fetchRequest)
+            return result
+        } catch {
+            print ("Error feching UserImages: \(error.localizedDescription)")
+            return []
+        }
+    }
+    func deleteUserImage(_ userImage: UserImage){
+        viewContext.delete(userImage)
+        
+        saveContext()
+    }
 }
+

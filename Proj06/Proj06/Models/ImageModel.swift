@@ -10,6 +10,6 @@ import Foundation
 struct ImageModel{
     
     var id: UUID
-    var Image: Data
+    var userImage: Data
     
 }

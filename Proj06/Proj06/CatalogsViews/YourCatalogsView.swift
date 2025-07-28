@@ -8,15 +8,17 @@ import SwiftUI
 import Foundation
 
 struct YourCatalogsView: View{
+    var catalogViewModel = CatalogViewModel()
     let paddingValue: Int = 40
     var body: some View{
         NavigationStack(){
             ScrollView(showsIndicators: false){
-//                LazyVGrid(columns: [GridItem(.flexible(minimum: 2, maximum: 10))], spacing: 30){
-//                    ForEach(CatalogView(), id: \.self){
-//                        CatalogView() in
-//                    }
-//                }.frame(width: 500 , height: 500)
+                LazyVGrid(columns: [GridItem(.flexible(minimum: 2, maximum: 10))], spacing: 30){
+                    ForEach(catalogViewModel.catalogs, id: \.id){ catalog in
+                        Text(catalog.title ?? "AAAAAA")
+                    }
+                }
+                .frame(width: 500 , height: 500)
             }
             .navigationTitle("Your catalogs")
                 .toolbar{
@@ -36,7 +38,9 @@ struct YourCatalogsView: View{
                     }
                 }
         }
-       
+        .task{
+            catalogViewModel.getCatalog()
+        }
 
     }
     

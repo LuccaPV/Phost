@@ -7,31 +7,44 @@
 
 import SwiftUI
 import Foundation
+import PhotosUI
+import PhotosUI
 
 class CatalogViewModel: ObservableObject{
     @Published var tagsViewModel = TagsViewModel()
-    @Published var dateVector : [Data] = []
-    @Published var attachedTags: [UUID] = []
+    @Published var imageViewModel = ImageViewModel()
+    @Published var attachedTags: String = " "
     @Published var id: UUID = UUID()
     @Published var catalogs: [Catalog] = []
     @Published var catalogTitle: String = " "
-    @Published var selectedImage: UIImage = UIImage(imageLiteralResourceName: "ImagemTeste")
-    @Published var attachedImages: [UIImage] = [UIImage(imageLiteralResourceName:"ImagemTeste") , UIImage(imageLiteralResourceName:"ImagemTeste")]
+    @Published var selectedPickerImage: PhotosPickerItem? = nil{
+        didSet{
+            setImage(from : selectedPickerImage)
+        }
+    }
+    @Published var selectedUIImage: UIImage? = nil
+    @Published var selectedImage: Data? = nil
     @Published var showTags: Bool = false
-   
     
-//    @Published var catalogsEx: [CatalogModel] = [
-//        CatalogModel(title : "Bloco 01", imageShown: Image("ImagemTeste"), imagesAttached: [Image("ImagemTeste") , Image("ImagemTeste")]),
-//        CatalogModel(title : "Bloco 02", imageShown: Image("ImagemTeste"),  imagesAttached: [Image("ImagemTeste") , Image("ImagemTeste")]) ,
-//        CatalogModel(title : "Bloco 03", imageShown: Image("ImagemTeste"),  imagesAttached: [Image("ImagemTeste") , Image("ImagemTeste")])
-//    ]
-    
+    func setImage(from selection : PhotosPickerItem? ){
+        guard let selection else{ return }
+        
+        Task{
+            if let data = try? await selection.loadTransferable(type: Data.self){
+                if let uiImage = UIImage(data: data){
+                    selectedUIImage = uiImage
+                    return
+                }
+            }
+        }
+    }
     func getCatalog() {
         catalogs = CatalogsDataController.shared.fetchAllCatalogs()
     }
     
-    func createCatalogs(id: UUID, atachedTags: UUID, catalogTitle: String , imagesAttached: [Data], imageShown: Data){
-        let result = CatalogsDataController.shared.createCatalog(title: catalogTitle, imageShown: imageShown, imagesAttached: imagesAttached, id: UUID(), attachedTags: UUID())
+    func createCatalogs(id: UUID, atachedTags: String, catalogTitle: String, imageShown: Data){
+        let result = CatalogsDataController.shared.createCatalog(title: catalogTitle, imageShown: imageShown, id: UUID(), attachedTags: " ")
+        self.catalogs.append(result)
     }
     func deleteCatalog(_ catalog: Catalog){
         CatalogsDataController.shared.saveContext()
@@ -44,12 +57,5 @@ class CatalogViewModel: ObservableObject{
             result.append(tag.id)
         }
         return result
-    }
-    func vectorToData(_ vetor: [UIImage]) -> [Data]{
-        var dateVector: [Data] = []
-        for image in vetor{
-            dateVector.append(image.pngData() ?? Data())
-        }
-        self.dateVector = dateVector
     }
 }
