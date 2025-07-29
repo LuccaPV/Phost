@@ -38,13 +38,12 @@ class CatalogsDataController {
         }
     }
     
-    func createCatalog(title: String, imageShown: Data, id: UUID, attachedTags: String) -> Catalog {
+    func createCatalog(title: String, imageShown: Data, id: UUID) -> Catalog {
         let catalog = Catalog(context: viewContext)
         
         catalog.title = title
         catalog.imageShown = imageShown
         catalog.id = id
-        catalog.attachedTags = attachedTags
         
         saveContext()
         return catalog

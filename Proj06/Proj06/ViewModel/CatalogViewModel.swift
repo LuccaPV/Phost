@@ -11,9 +11,9 @@ import PhotosUI
 import PhotosUI
 
 class CatalogViewModel: ObservableObject{
-    @Published var tagsViewModel = TagsViewModel()
+//    @Published var tagsViewModel = TagsViewModel()
     @Published var imageViewModel = ImageViewModel()
-    @Published var attachedTags: String = " "
+//    @Published var attachedTags: String = " "
     @Published var id: UUID = UUID()
     @Published var catalogs: [Catalog] = []
     @Published var catalogTitle: String = " "
@@ -42,8 +42,8 @@ class CatalogViewModel: ObservableObject{
         catalogs = CatalogsDataController.shared.fetchAllCatalogs()
     }
     
-    func createCatalogs(id: UUID, atachedTags: String, catalogTitle: String, imageShown: Data){
-        let result = CatalogsDataController.shared.createCatalog(title: catalogTitle, imageShown: imageShown, id: UUID(), attachedTags: " ")
+    func createCatalogs(id: UUID/*, atachedTags: String*/, catalogTitle: String, imageShown: Data){
+        let result = CatalogsDataController.shared.createCatalog(title: catalogTitle, imageShown: imageShown, id: UUID())
         self.catalogs.append(result)
     }
     func deleteCatalog(_ catalog: Catalog){
