@@ -8,8 +8,9 @@ import SwiftUI
 import Foundation
 
 struct CatalogView: View{
-    @StateObject var viewModel = CatalogViewModel()
-    var title: String
+    @State var catalogo: Catalog
+    @ObservedObject var viewModel: CatalogViewModel
+    
     //    @StateObject var tagsViewModel = TagsViewModel()
     var body: some View{
         VStack(){
@@ -32,17 +33,19 @@ struct CatalogView: View{
                     }
                     .frame(width: 140 , height: 110)
                     .clipShape(RoundedRectangle(cornerRadius: 20))
+//                    Image(caralogo.imageShown.pngData)
+//                        .resizable()
+//                        .frame(width: 100 , height: 100)
                 }
-                Text(title)
+                Text(catalogo.title ?? " ")
                     .font(.system(size: 24))
                     .fontWeight(.semibold)
             }
-            
         }
     }
 }
 
 
-#Preview {
-    CatalogView(title: "Exemplo")
-}
+//#Preview {
+//    CatalogView(catalogo: CatalogViewModel().catalogs.first!, viewModel: CatalogViewModel())
+//}

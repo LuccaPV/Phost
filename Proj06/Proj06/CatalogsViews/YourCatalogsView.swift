@@ -8,37 +8,51 @@ import SwiftUI
 import Foundation
 
 struct YourCatalogsView: View{
-    var catalogViewModel = CatalogViewModel()
+    @StateObject var catalogViewModel = CatalogViewModel()
     let paddingValue: Int = 40
+    @State var showButton: Bool = false
     var body: some View{
         NavigationStack(){
-            ScrollView(showsIndicators: false){
-                    ForEach(catalogViewModel.catalogs){catalogo in
-                        CatalogView(title: catalogo.title ?? "alalalalala")
+            List(){
+                ForEach(catalogViewModel.catalogs){catalogo in
+                    NavigationLink(destination: EmptyView()){
+                        CatalogView(catalogo: catalogo, viewModel: catalogViewModel)
+                    }.swipeActions(allowsFullSwipe: false){
+                        Button(role: .destructive) {
+                            catalogViewModel.deleteCatalog(catalogo)
+                        } label: {
+                            Label("Delete", systemImage: "trash")
+                        }
                     }
+                }
+            }
+            .refreshable {
+                catalogViewModel.getCatalog()
+            }
+            .task {
+                catalogViewModel.deleteAll(catalogViewModel.catalogs)
+                catalogViewModel.getCatalog()
                 
             }
             .navigationTitle("Your catalogs")
             .toolbar(content: {
                 ToolbarItem(placement: .topBarTrailing){
-                Image(systemName: "square.grid.2x2")
-                    .font(.system(size: 28))
-                    .foregroundStyle(Color.gray)
-            }
-            ToolbarItem(placement: .topBarTrailing){
-                NavigationLink() {
-                    SheetCatalogView()
-                }label: {
-                    Image(systemName: "plus.app.fill")
-                        .font(.system(size: 32))
-                        .foregroundStyle(Color.highlight)
+                    Image(systemName: "square.grid.2x2")
+                        .font(.system(size: 28))
+                        .foregroundStyle(Color.gray)
                 }
-            }
+                ToolbarItem(placement: .topBarTrailing){
+                    NavigationLink() {
+                        SheetCatalogView()
+                    }label: {
+                        Image(systemName: "plus.app.fill")
+                            .font(.system(size: 32))
+                            .foregroundStyle(Color.highlight)
+                    }
+                }
             })
         }
-        .task {
-                catalogViewModel.getCatalog()
-        }
+        
     }
     
 }

@@ -8,7 +8,6 @@
 import SwiftUI
 import Foundation
 import PhotosUI
-import PhotosUI
 
 class CatalogViewModel: ObservableObject{
 //    @Published var tagsViewModel = TagsViewModel()
@@ -40,11 +39,17 @@ class CatalogViewModel: ObservableObject{
     }
     func getCatalog() {
         catalogs = CatalogsDataController.shared.fetchAllCatalogs()
+        print(catalogs)
     }
     
     func createCatalogs(id: UUID/*, atachedTags: String*/, catalogTitle: String, imageShown: Data){
         let result = CatalogsDataController.shared.createCatalog(title: catalogTitle, imageShown: imageShown, id: UUID())
         self.catalogs.append(result)
+    }
+    func deleteAll(_ catalogs: [Catalog]){
+        for catalogo in catalogs{
+            deleteCatalog(catalogo)
+        }
     }
     func deleteCatalog(_ catalog: Catalog){
         CatalogsDataController.shared.saveContext()
