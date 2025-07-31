@@ -8,7 +8,7 @@
 import SwiftUI
 
 @main
-struct Proj06App: App {
+struct PhostApp: App {
     var body: some Scene {
         WindowGroup {
             YourCatalogsView()

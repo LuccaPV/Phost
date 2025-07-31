@@ -36,16 +36,9 @@ struct YourCatalogsView: View{
             .toolbar(content: {
                 ToolbarItem(placement: .topBarTrailing){
                     Button(){
-                        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge , .sound]){ success, error in
-                            if success{
-                                print("Tudo Pronto")
-                            } else if let error{
-                                print(error.localizedDescription)
-                            }
-                            
-                        }
+                        
                     } label:{
-                        Image(systemName: "square.grid.2x2")
+                        Image(systemName: "bell.fill")
                             .font(.system(size: 28))
                             .foregroundStyle(Color.gray)
                     }
@@ -60,6 +53,17 @@ struct YourCatalogsView: View{
                     }
                 }
             })
+            .onAppear(){
+                UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge , .sound]){ success, error in
+                    if success{
+                        print("Tudo Pronto")
+                    } else if let error{
+                        print(error.localizedDescription)
+                    }
+                    
+                }
+            }
+
         }
         
     }
