@@ -52,7 +52,7 @@ class CatalogViewModel: ObservableObject{
         }
     }
     func deleteCatalog(_ catalog: Catalog){
-        CatalogsDataController.shared.saveContext()
+        CatalogsDataController.shared.deleteToDo(catalog)
         self.objectWillChange.send()
     }
     

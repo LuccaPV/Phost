@@ -9,7 +9,8 @@ import Foundation
 import PhotosUI
 
 struct SheetCatalogView: View{
-//    @StateObject var tagViewModel = TagsViewModel()
+    //    @StateObject var tagViewModel = TagsViewModel()
+    @Environment(\.dismiss) private var dismiss
     @StateObject var catalogViewModel = CatalogViewModel()
     @StateObject var imageViewModel = ImageViewModel()
     
@@ -48,15 +49,14 @@ struct SheetCatalogView: View{
                 }
             }
         }
-        Text(catalogViewModel.catalogTitle)
-            .font(.system(size : 32))
-            .fontWeight(.semibold)
+    Text(catalogViewModel.catalogTitle)
+        .font(.system(size : 32))
+        .fontWeight(.semibold)
         List{
             Section(header: Text("Presets")
                 .headerProminence(.increased)
                 .font(.system(size: 24))
-                .fontWeight(.semibold)
-                .foregroundStyle(.white)){
+                .fontWeight(.semibold)){
                     ScrollView(.horizontal , showsIndicators: false){
                         HStack(spacing: 14){
                             PresetsView()
@@ -68,55 +68,56 @@ struct SheetCatalogView: View{
             Section(header: Text("Catalog title")
                 .headerProminence(.increased)
                 .font(.system(size: 24))
-                .fontWeight(.semibold)
-                .foregroundStyle(.white)){
+                .fontWeight(.semibold)){
                     TextField("Write something (15 max)", text: $catalogViewModel.catalogTitle)
                         .onChange(of: catalogViewModel.catalogTitle, {
                             catalogViewModel.catalogTitle = String(catalogViewModel.catalogTitle.prefix(limitTxt))
                         })
                 }
-            Section(header: Text("Catalog Tags")
-                .headerProminence(.increased)
-                .font(.system(size: 24))
-                .fontWeight(.semibold)
-                .foregroundStyle(.white))
-            {
-//                ForEach(tagViewModel.tags , id:\.id){tag in
-//                    HStack{
-//                        Button(){
-//                            tag.
-//                        } label:{
-//                            if tag.isChecked{
-//                                Image(systemName: "square.fill")}
-//                            else{
-//                                Image(systemName: "square")
-//                            }
-//                            
-//                        }
-//                        SheetTagView(tagColor: tag.color, tagTitle: tag.name)
-//                    }
-//                }
-            }
-        }
-        .navigationTitle("Create Your Catalog")
-//            .font(.system(size: 24)))
-        .toolbar(content: {
-            ToolbarItem {
-                Button {
-                    catalogViewModel.selectedImage = catalogViewModel.selectedUIImage?.pngData()
-                    
-                    catalogViewModel.createCatalogs(id: catalogViewModel.id, catalogTitle: catalogViewModel.catalogTitle, imageShown: catalogViewModel.selectedImage!)
-                } label: {
-                    Text("Create Catalog")
-                        .foregroundStyle(Color.highlight)
-                        .fontWeight(.bold)
+            //            Section(header: Text("Catalog Tags")
+            //                .headerProminence(.increased)
+            //                .font(.system(size: 24))
+            //                .fontWeight(.semibold))
+            //            {
+            //                ForEach(tagViewModel.tags , id:\.id){tag in
+            //                    HStack{
+            //                        Button(){
+            //                            tag.
+            //                        } label:{
+            //                            if tag.isChecked{
+            //                                Image(systemName: "square.fill")}
+            //                            else{
+            //                                Image(systemName: "square")
+            //                            }
+            //
+            //                        }
+            //                        SheetTagView(tagColor: tag.color, tagTitle: tag.name)
+            //                    }
+            //                }
+        }.navigationTitle("Create Your Catalog")
+            .toolbar(content: {
+                ToolbarItem {
+                    Button {
+                        catalogViewModel.selectedImage = catalogViewModel.selectedUIImage?.pngData()
+                        
+                        catalogViewModel.createCatalogs(id: catalogViewModel.id, catalogTitle: catalogViewModel.catalogTitle, imageShown: catalogViewModel.selectedImage!)
+                        
+                        dismiss()
+                    } label: {
+                        Text("Create Catalog")
+                            .foregroundStyle(Color.highlight)
+                            .fontWeight(.bold)
+                    }
                 }
-            }
-        })
+            })
     }
-    
-    
+        
+    //            .font(.system(size: 24)))
+        
 }
+
+
+
 
 
 

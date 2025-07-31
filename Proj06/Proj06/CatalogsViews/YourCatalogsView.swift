@@ -15,31 +15,40 @@ struct YourCatalogsView: View{
         NavigationStack(){
             List(){
                 ForEach(catalogViewModel.catalogs){catalogo in
-                    NavigationLink(destination: EmptyView()){
+                    NavigationLink(destination: InsideCatalogView()){
                         CatalogView(catalogo: catalogo, viewModel: catalogViewModel)
                     }.swipeActions(allowsFullSwipe: false){
                         Button(role: .destructive) {
                             catalogViewModel.deleteCatalog(catalogo)
+                            catalogViewModel.getCatalog()
                         } label: {
                             Label("Delete", systemImage: "trash")
                         }
                     }
                 }
             }
-            .refreshable {
-                catalogViewModel.getCatalog()
-            }
             .task {
-                catalogViewModel.deleteAll(catalogViewModel.catalogs)
+                //catalogViewModel.deleteAll(catalogViewModel.catalogs)
                 catalogViewModel.getCatalog()
                 
             }
             .navigationTitle("Your catalogs")
             .toolbar(content: {
                 ToolbarItem(placement: .topBarTrailing){
-                    Image(systemName: "square.grid.2x2")
-                        .font(.system(size: 28))
-                        .foregroundStyle(Color.gray)
+                    Button(){
+                        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge , .sound]){ success, error in
+                            if success{
+                                print("Tudo Pronto")
+                            } else if let error{
+                                print(error.localizedDescription)
+                            }
+                            
+                        }
+                    } label:{
+                        Image(systemName: "square.grid.2x2")
+                            .font(.system(size: 28))
+                            .foregroundStyle(Color.gray)
+                    }
                 }
                 ToolbarItem(placement: .topBarTrailing){
                     NavigationLink() {
