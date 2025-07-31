@@ -36,6 +36,16 @@ struct YourCatalogsView: View{
             .toolbar(content: {
                 ToolbarItem(placement: .topBarTrailing){
                     Button(){
+                        let notificationContent = UNMutableNotificationContent()
+                        notificationContent.title = " Venha continuar seu projeto 😃 "
+                        notificationContent.subtitle = "Faz mais de 3 dias que você tem projetos não visitados"
+                        notificationContent.sound = UNNotificationSound.defaultRingtone
+                        
+                        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false)
+                        
+                        let request = UNNotificationRequest(identifier: UUID().uuidString, content: notificationContent, trigger: trigger)
+                        
+                        UNUserNotificationCenter.current().add(request)
                         
                     } label:{
                         Image(systemName: "bell.fill")
