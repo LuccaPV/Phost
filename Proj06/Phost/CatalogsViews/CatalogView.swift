@@ -7,6 +7,7 @@
 import SwiftUI
 import Foundation
 
+///Struct encarregada da representação vizual do catalogo na Home
 struct CatalogView: View{
     @State var catalogo: Catalog
     @ObservedObject var viewModel: CatalogViewModel

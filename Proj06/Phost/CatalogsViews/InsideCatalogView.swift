@@ -8,6 +8,7 @@
 import Foundation
 import SwiftUI
 
+///Struct encarregada da representação vizual da parte interna do catalogo(Incompleta)
 struct InsideCatalogView: View{
     var body: some View{
         NavigationStack(){
@@ -17,7 +18,7 @@ struct InsideCatalogView: View{
                         RoundedRectangle(cornerRadius: 20)
                             .frame(width: 100 , height: 100)
                     }
-                    .foregroundStyle(.red)
+                    .foregroundStyle(.highlight)
                     .padding(.horizontal)
                 }
                 .frame(width: .infinity , height: 500)
@@ -32,7 +33,7 @@ struct InsideCatalogView: View{
                 RoundedRectangle(cornerRadius: 40)
                     .frame(width: .infinity , height: 70)
                     .padding()
-                    .foregroundStyle(.red)
+                    .foregroundStyle(.highlight)
             }
             
         }

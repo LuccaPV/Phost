@@ -7,6 +7,8 @@
 import SwiftUI
 import Foundation
 
+
+///Struct responsavel por informar o usuario de qual imagem ele esta, quantas ele passou e quantas ainda possui a frente(Responsivo ao numero de imagens passadas como parametro na instancia.)
 struct CardImageIndicator: View{
     let currentImageIndex: Int
     let imageCount: Int

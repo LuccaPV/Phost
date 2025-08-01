@@ -7,6 +7,7 @@
 import SwiftUI
 import Foundation
 
+///Struct encarregada da representação vizual do bloco de pressets dentro da sheet de criação do catalogo
 struct PresetsView: View{
     var widthRoundedRectangle: CGFloat = 131
     var heightRoundeRectangle: CGFloat = 80
