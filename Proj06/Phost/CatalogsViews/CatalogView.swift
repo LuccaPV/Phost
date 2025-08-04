@@ -11,16 +11,22 @@ import Foundation
 struct CatalogView: View{
     @State var catalogo: Catalog
     @ObservedObject var viewModel: CatalogViewModel
+    @ObservedObject var imageViewModel: ImageViewModel
+//    @ObservedObject var catalogImageViewModel: Catalog_ImageViewModel
     
-    //    @StateObject var tagsViewModel = TagsViewModel()
+    //@StateObject var tagsViewModel = TagsViewModel()
     var body: some View{
-        VStack(){
+        HStack(){
             ZStack(){
                 RoundedRectangle(cornerRadius: 20)
                     .frame(width: 140 , height: 110)
                     .foregroundStyle(Color.complementar)
                 VStack(){
-                    ScrollView(.horizontal, showsIndicators: false){
+//                    ScrollView(.horizontal, showsIndicators: false){
+                        Image(uiImage: imageViewModel.dataToImage(catalogo.imageShown ?? Data()))
+                        .resizable()
+                        .frame(width: 110 , height: 83)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
                         //                        HStack(spacing: 5){
                         //                            ForEach(tagsViewModel.tags , id:\.id){tag in
                         //                                if tag.isChecked{
@@ -31,18 +37,15 @@ struct CatalogView: View{
                         //                        .padding(.top , 5)
                         //                        .padding(.leading , 20)
                         //                    }
-                    }
-                    .frame(width: 140 , height: 110)
-                    .clipShape(RoundedRectangle(cornerRadius: 20))
-                    
-                        .resizable()
-                        .frame(width: 100 , height: 100)
+//                    }
+//                    .frame(width: 140 , height: 110)
+//                    .clipShape(RoundedRectangle(cornerRadius: 20))
                 }
-                Text(catalogo.title ?? " ")
-                    .font(.system(size: 24))
-                    .fontWeight(.semibold)
             }
         }
+        Text(catalogo.title ?? " ")
+                .font(.system(size: 24))
+                .fontWeight(.semibold)
     }
 }
 

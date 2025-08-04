@@ -9,6 +9,7 @@ import Foundation
 
 struct YourCatalogsView: View{
     @StateObject var catalogViewModel = CatalogViewModel()
+    @StateObject var imageViewModel = ImageViewModel()
     let paddingValue: Int = 40
     @State var showButton: Bool = false
     var body: some View{
@@ -16,7 +17,7 @@ struct YourCatalogsView: View{
             List(){
                 ForEach(catalogViewModel.catalogs){catalogo in
                     NavigationLink(destination: InsideCatalogView()){
-                        CatalogView(catalogo: catalogo, viewModel: catalogViewModel)
+                        CatalogView(catalogo: catalogo, viewModel: catalogViewModel, imageViewModel: imageViewModel)
                     }.swipeActions(allowsFullSwipe: false){
                         Button(role: .destructive) {
                             catalogViewModel.deleteCatalog(catalogo)
@@ -73,7 +74,7 @@ struct YourCatalogsView: View{
                     
                 }
             }
-
+            
         }
         
     }
