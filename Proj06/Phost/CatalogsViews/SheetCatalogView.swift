@@ -10,6 +10,7 @@ import PhotosUI
 
 struct SheetCatalogView: View{
     //    @StateObject var tagViewModel = TagsViewModel()
+    @StateObject var catalogImageViewModel = Catalog_ImageViewModel()
     @Environment(\.dismiss) private var dismiss
     @StateObject var catalogViewModel = CatalogViewModel()
     @StateObject var imageViewModel = ImageViewModel()
@@ -102,6 +103,9 @@ struct SheetCatalogView: View{
                         
                         catalogViewModel.createCatalogs(id: catalogViewModel.id, catalogTitle: catalogViewModel.catalogTitle, imageShown: catalogViewModel.selectedImage!)
                         
+                        imageViewModel.createImage(imageViewModel.id, catalogViewModel.selectedImage ?? Data())
+                        
+                        catalogImageViewModel.createRelationship(catalogViewModel.id, imageViewModel.id)
                         dismiss()
                     } label: {
                         Text("Create Catalog")

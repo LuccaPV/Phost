@@ -34,9 +34,9 @@ struct CatalogView: View{
                     }
                     .frame(width: 140 , height: 110)
                     .clipShape(RoundedRectangle(cornerRadius: 20))
-                    //                    Image(caralogo.imageShown.pngData)
-                    //                        .resizable()
-                    //                        .frame(width: 100 , height: 100)
+                    
+                        .resizable()
+                        .frame(width: 100 , height: 100)
                 }
                 Text(catalogo.title ?? " ")
                     .font(.system(size: 24))
