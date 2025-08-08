@@ -33,8 +33,16 @@ class ImageViewModel: ObservableObject{
         return result
     }
     func dataToImage(_ userData: Data) -> UIImage{
-        var result = UIImage(data : userData)
+        let result = UIImage(data : userData)
         return result ?? UIImage()
+    }
+    
+    func getImagesIds(_ images: [UserImage]) -> [UUID]{
+        var imagesIds: [UUID] = []
+        for image in images {
+            imagesIds.append(image.id ?? UUID())
+        }
+        return imagesIds
     }
     
     

@@ -43,7 +43,7 @@ class CatalogViewModel: ObservableObject{
     }
     
     func createCatalogs(id: UUID/*, atachedTags: String*/, catalogTitle: String, imageShown: Data){
-        let result = CatalogsDataController.shared.createCatalog(title: catalogTitle, imageShown: imageShown, id: UUID())
+        let result = CatalogsDataController.shared.createCatalog(title: catalogTitle, imageShown: imageShown, id: id)
         self.catalogs.append(result)
     }
     func deleteAll(_ catalogs: [Catalog]){

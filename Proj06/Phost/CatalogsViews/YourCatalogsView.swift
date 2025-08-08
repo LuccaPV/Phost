@@ -8,15 +8,18 @@ import SwiftUI
 import Foundation
 
 struct YourCatalogsView: View{
-    @StateObject var catalogViewModel = CatalogViewModel()
-    @StateObject var imageViewModel = ImageViewModel()
+    
+    @ObservedObject var catalogImage = Catalog_ImageViewModel()
+    @ObservedObject var catalogViewModel = CatalogViewModel()
+    @ObservedObject var imageViewModel = ImageViewModel ()
+    
     let paddingValue: Int = 40
     @State var showButton: Bool = false
     var body: some View{
         NavigationStack(){
             List(){
                 ForEach(catalogViewModel.catalogs){catalogo in
-                    NavigationLink(destination: InsideCatalogView()){
+                    NavigationLink(destination:InsideCatalogView(catalogo: catalogo , image: imageViewModel.images,catalogImage: catalogImage,catalogViewModel: catalogViewModel,imageViewModel: imageViewModel)){
                         CatalogView(catalogo: catalogo, viewModel: catalogViewModel, imageViewModel: imageViewModel)
                     }.swipeActions(allowsFullSwipe: false){
                         Button(role: .destructive) {
@@ -30,6 +33,8 @@ struct YourCatalogsView: View{
             }
             .task {
                 //catalogViewModel.deleteAll(catalogViewModel.catalogs)
+                imageViewModel.getImage()
+                print(imageViewModel.images)
                 catalogViewModel.getCatalog()
                 
             }
@@ -75,6 +80,11 @@ struct YourCatalogsView: View{
                 }
             }
             
+        }
+        .onAppear(){
+            catalogImage.getRelationships()
+            catalogViewModel.getCatalog()
+            imageViewModel.getImage()
         }
         
     }

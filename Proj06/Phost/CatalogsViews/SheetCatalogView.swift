@@ -16,8 +16,8 @@ struct SheetCatalogView: View{
     @StateObject var imageViewModel = ImageViewModel()
     
     
-    var imageWidth: CGFloat = 156
-    var imageHeight: CGFloat = 130
+    var imageWidth: CGFloat = 180
+    var imageHeight: CGFloat = 150
     let limitTxt: Int = 20
     
     var body: some View {
@@ -31,28 +31,32 @@ struct SheetCatalogView: View{
                     .foregroundStyle(.complementar)
                 VStack(){
                     if catalogViewModel.selectedUIImage != nil{
-                        Image(uiImage: catalogViewModel.selectedUIImage!)
-                            .resizable()
-                            .frame(width: imageWidth, height: imageHeight)
-                            .clipShape(RoundedRectangle(cornerRadius: 6))
+                        PhotosPicker(selection: $catalogViewModel.selectedPickerImage){
+                            Image(uiImage: catalogViewModel.selectedUIImage!)
+                                .resizable()
+                                .frame(width: imageWidth, height: imageHeight)
+                                .clipShape(RoundedRectangle(cornerRadius: 6))
+                        }
                     }else {
-                        Image("ImagemTeste")
-                            .resizable()
-                            .frame(width: imageWidth, height: imageHeight)
-                            .clipShape(RoundedRectangle(cornerRadius: 6))
-                            .padding()
-                    }
-                    PhotosPicker(selection: $catalogViewModel.selectedPickerImage){
-                        Text("or select a file from your iPhone")
-                            .italic()
-                            .font(.system(size : 13))
+                        PhotosPicker(selection: $catalogViewModel.selectedPickerImage){
+                            VStack{
+                                Image(systemName: "square.and.arrow.down")
+                                    .foregroundStyle(.black)
+                                    .font(.system(size: 120))
+                                    .frame(width: imageWidth, height: imageHeight)
+                                    .clipShape(RoundedRectangle(cornerRadius: 6))
+                                Text("select a file from your iPhone")
+                                    .italic()
+                                    .font(.system(size : 13))
+                            }
+                        }
                     }
                 }
             }
         }
-    Text(catalogViewModel.catalogTitle)
-        .font(.system(size : 32))
-        .fontWeight(.semibold)
+        Text(catalogViewModel.catalogTitle)
+            .font(.system(size : 32))
+            .fontWeight(.semibold)
         List{
             Section(header: Text("Presets")
                 .headerProminence(.increased)
@@ -101,11 +105,27 @@ struct SheetCatalogView: View{
                     Button {
                         catalogViewModel.selectedImage = catalogViewModel.selectedUIImage?.pngData()
                         
-                        catalogViewModel.createCatalogs(id: catalogViewModel.id, catalogTitle: catalogViewModel.catalogTitle, imageShown: catalogViewModel.selectedImage!)
+                        let catalogueUUID = UUID()
+                        catalogViewModel.createCatalogs(id: catalogueUUID, catalogTitle: catalogViewModel.catalogTitle, imageShown: catalogViewModel.selectedImage!)
                         
-                        imageViewModel.createImage(imageViewModel.id, catalogViewModel.selectedImage ?? Data())
+                        let imageUUID = UUID()
+                        imageViewModel.createImage(imageUUID, catalogViewModel.selectedImage!)
+                        imageViewModel.createImage(imageUUID, catalogViewModel.selectedImage!)
+                        imageViewModel.createImage(imageUUID, catalogViewModel.selectedImage!)
+                        imageViewModel.createImage(imageUUID, catalogViewModel.selectedImage!)
                         
-                        catalogImageViewModel.createRelationship(catalogViewModel.id, imageViewModel.id)
+                        
+                        
+                        catalogImageViewModel.createRelationship( catalogID: catalogueUUID, imageUUID)
+                        //                        catalogViewModel.selectedImage = catalogViewModel.selectedUIImage?.pngData()
+                        //                        
+                        //                        catalogViewModel.createCatalogs(id: catalogViewModel.id, catalogTitle: catalogViewModel.catalogTitle, imageShown: catalogViewModel.selectedImage!)
+                        //                        
+                        //                        imageViewModel.createImage(imageViewModel.id, catalogViewModel.selectedImage!)
+                        //                        
+                        //                        
+                        //                        catalogImageViewModel.createRelationship( catalogID: catalogViewModel.id, imageViewModel.id)
+                        
                         dismiss()
                     } label: {
                         Text("Create Catalog")
@@ -115,9 +135,9 @@ struct SheetCatalogView: View{
                 }
             })
     }
-        
+    
     //            .font(.system(size: 24)))
-        
+    
 }
 
 
