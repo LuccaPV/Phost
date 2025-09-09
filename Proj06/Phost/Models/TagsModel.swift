@@ -21,7 +21,7 @@ struct TagsModel{
         isChecked = false
         color = .yellowTag
     }
-    
+
     init(name: String, isChecked: Bool , color : Color) {
         self.name = name
         self.isChecked = isChecked

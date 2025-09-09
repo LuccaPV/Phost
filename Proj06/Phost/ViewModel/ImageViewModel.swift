@@ -15,8 +15,8 @@ class ImageViewModel: ObservableObject{
     
 
     func createImage(_ id: UUID ,_ userImage: Data){
-        let result = ImageDataController.shared.createImage(id: id, attachedImage: userImage)
-        self.images.append(result)
+            let result = ImageDataController.shared.createImage(id: id, attachedImage: userImage)
+            self.images.append(result)
     }
     func getImage(){
         images = ImageDataController.shared.fetchAllImages()

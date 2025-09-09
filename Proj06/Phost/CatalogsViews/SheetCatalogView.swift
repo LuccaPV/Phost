@@ -12,7 +12,7 @@ struct SheetCatalogView: View{
     //    @StateObject var tagViewModel = TagsViewModel()
     @StateObject var catalogImageViewModel = Catalog_ImageViewModel()
     @Environment(\.dismiss) private var dismiss
-    @StateObject var catalogViewModel = CatalogViewModel()
+    @ObservedObject var catalogViewModel: CatalogViewModel
     @StateObject var imageViewModel = ImageViewModel()
     
     
@@ -105,8 +105,7 @@ struct SheetCatalogView: View{
                     Button {
                         catalogViewModel.selectedImage = catalogViewModel.selectedUIImage?.pngData()
                         
-                        let catalogueUUID = UUID()
-                        catalogViewModel.createCatalogs(id: catalogueUUID, catalogTitle: catalogViewModel.catalogTitle, imageShown: catalogViewModel.selectedImage!)
+                        catalogViewModel.createCatalogs(id: catalogViewModel.id, catalogTitle: catalogViewModel.catalogTitle, imageShown: catalogViewModel.selectedImage!)
                         
                         let imageUUID = UUID()
                         imageViewModel.createImage(imageUUID, catalogViewModel.selectedImage!)
@@ -116,7 +115,7 @@ struct SheetCatalogView: View{
                         
                         
                         
-                        catalogImageViewModel.createRelationship( catalogID: catalogueUUID, imageUUID)
+                        catalogImageViewModel.createRelationship(catalogID: catalogViewModel.id, imageUUID)
                         //                        catalogViewModel.selectedImage = catalogViewModel.selectedUIImage?.pngData()
                         //                        
                         //                        catalogViewModel.createCatalogs(id: catalogViewModel.id, catalogTitle: catalogViewModel.catalogTitle, imageShown: catalogViewModel.selectedImage!)
@@ -145,6 +144,6 @@ struct SheetCatalogView: View{
 
 
 
-#Preview {
-    SheetCatalogView()
-}
+//#Preview {
+//    SheetCatalogView()
+//}

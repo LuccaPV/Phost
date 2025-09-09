@@ -31,5 +31,5 @@ private extension CardImageIndicator{
 }
 
 #Preview {
-    CardImageIndicator(currentImageIndex: 1, imageCount: 5)
+    CardImageIndicator(currentImageIndex: 1, imageCount: 6)
 }

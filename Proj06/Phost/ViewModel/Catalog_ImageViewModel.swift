@@ -12,6 +12,7 @@ class Catalog_ImageViewModel: ObservableObject{
     @Published var catalogID: UUID? = nil
     @Published var imageID: UUID? = nil
     @Published var relationships: [Catalog_Image] = []
+    @Published var numberOfImagesInside: Int = 0
     
     func getRelationships(){
         relationships = Catalog_ImageDataController.shared.fetchAllRelationships()
@@ -19,11 +20,13 @@ class Catalog_ImageViewModel: ObservableObject{
     func createRelationship( catalogID: UUID, _ imageID: UUID){
         let result = Catalog_ImageDataController.shared.createCatalogImageRelationship(catalogID: catalogID, imageID: imageID)
         self.relationships.append(result)
-        print(catalogID)
         }
     func deleteRelationship(_ catalog_Image : Catalog_Image){
         Catalog_ImageDataController.shared.saveContext()
         self.objectWillChange.send()
+    }
+    func getNumberOfPics(){
+        numberOfImagesInside = relationships.count
     }
 }
 

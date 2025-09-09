@@ -61,7 +61,7 @@ struct YourCatalogsView: View{
                 }
                 ToolbarItem(placement: .topBarTrailing){
                     NavigationLink() {
-                        SheetCatalogView()
+                        SheetCatalogView(catalogViewModel: catalogViewModel)
                     }label: {
                         Image(systemName: "plus.app.fill")
                             .font(.system(size: 32))

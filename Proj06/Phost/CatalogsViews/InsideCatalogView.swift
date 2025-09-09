@@ -7,6 +7,7 @@
 
 import Foundation
 import SwiftUI
+import PhotosUI
 
 ///Struct encarregada da representação vizual da parte interna do catalogo(Incompleta)
 struct InsideCatalogView: View{
@@ -17,76 +18,79 @@ struct InsideCatalogView: View{
     @ObservedObject var catalogImage: Catalog_ImageViewModel
     @ObservedObject var catalogViewModel: CatalogViewModel
     @ObservedObject var imageViewModel: ImageViewModel
-    @State var catalogImages: [UIImage] = []
+    @State var catalogUIImages: [UIImage] = []
+    @State var photosPickerItems: [PhotosPickerItem] = []
     @State var vstackOrientation: HorizontalAlignment = .center
-    
-    @State private var fullScreenImage: UIImage?
     
     var body: some View{
         NavigationStack(){
-            ZStack{
-                RoundedRectangle(cornerRadius: 10)
-                    .frame(maxWidth: .infinity , maxHeight: 450)
-                    .padding(.horizontal)
-                    .foregroundStyle(.complementar)
-                ZStack{
-                    if !catalogImages.isEmpty {
-                        ScrollView(){
-                            HStack(spacing: 0){
-                                ForEach(catalogImages, id: \.self){ userImage in
-                                    Image(uiImage: userImage)
-                                        .resizable()
-                                        .frame(width: 100, height: 200)//(2:4)
-                                        .scaledToFill()
-                                        
-                                }
-                            }
-                        }.mask(
-                            RoundedRectangle(cornerRadius: 10)
-                                .frame(maxWidth: .infinity , maxHeight: 450)
-                                .padding(.horizontal)
-                        )
-                    } else {
-                        VStack(alignment: .center){
-                            Image(systemName: "photo.badge.plus.fill")
-                                .foregroundStyle(.black)
-                                .font(.system(size: 120))
-                            Text("Choose some pics to show here :)")
-                                .fontWeight(.semibold)
-                                .font(.system(size: 20))
-                                .padding(.bottom)
-                            Text("When you have photos in this catalog they will be displayed here")
-                                .font(.system(size: 18))
-                                .frame(width: 270)
-                                .multilineTextAlignment(.center)
-                                .foregroundStyle(.secondary)
+            if !catalogUIImages.isEmpty {
+                hasImages
+            } else {
+                noImages
+            }
+        }
+        .onAppear{
+            catalogImage.getRelationships()
+            catalogUIImages = showAllImages(getAllImages( image , getAllImagesIds(catalogo, catalogImage.relationships)))
+        }.toolbar(content:{
+            ToolbarItem(placement: .topBarTrailing){
+                PhotosPicker(selection: $photosPickerItems , matching: .images){
+                    Image(systemName: "plus.app.fill")
+                        .font(.system(size: 32))
+                        .foregroundStyle(Color.highlight)
+                }
+            }
+        })
+        .onAppear(){
+            catalogImage.getRelationships()
+            catalogImage.getNumberOfPics()
+        }
+        .onChange(of: photosPickerItems){
+            //Esta task realiza a conversão de uma foto para uma UIImage
+            Task{
+                for item in photosPickerItems{
+                    if let data = try? await item.loadTransferable(type: Data.self){
+                        if let image = UIImage(data: data){
+                            catalogUIImages.append(image)
+                            let imageUUID = UUID()
+                            imageViewModel.createImage(imageUUID, imageViewModel.imageToData(image))
+                            
+                            catalogImage.createRelationship(catalogID: catalogViewModel.id, imageUUID)
                         }
-                        
                     }
                 }
+                photosPickerItems.removeAll()
             }
-//            .frame(maxWidth: .infinity , maxHeight: 450)
-            .onAppear{
-                catalogImage.getRelationships()
-                catalogImages = showAllImages(getAllImages( image , getAllImagesIds(catalogo, catalogImage.relationships)))
-            }.toolbar(content:{
-                ToolbarItem(placement: .topBarTrailing){
-                    Button {
-                        
-                    }label: {
-                        Image(systemName: "plus.app.fill")
-                            .font(.system(size: 32))
-                            .foregroundStyle(Color.highlight)
+        }
+    }
+    
+    @ViewBuilder private var hasImages: some View{
+        VStack{
+            ZStack(){
+                ScrollView(){
+                    HStack(spacing: 0){
+                        ForEach(catalogUIImages, id: \.self){ userImage in
+                            Image(uiImage: userImage)
+                                .resizable()
+                                .frame(width: 100, height: 150)//(2:4)
+                                .scaledToFill()
+                            
+                        }
                     }
                 }
-            })
-            .onAppear(){
-                catalogImage.getRelationships()
+                .frame(maxWidth: .infinity , maxHeight: 550)
+                .padding(.horizontal)
+                .background(.complementar)
+                .mask(
+                    RoundedRectangle(cornerRadius: 10)
+                        .frame(maxWidth: .infinity , maxHeight: 550)
+                        .padding(.horizontal)
+                )
             }
-
-            Text("X images")
-                .padding()
+            Text("\(catalogUIImages.count) images")
                 .fontWeight(.semibold)
+            Spacer()
             NavigationLink(){
                 CardStackView()
             } label:{
@@ -102,6 +106,35 @@ struct InsideCatalogView: View{
                 }
             }
         }
+        .padding(.top , 32)
+        
+    }
+    
+    @ViewBuilder
+    private var noImages: some View{
+        ZStack{
+            RoundedRectangle(cornerRadius: 10)
+                .frame(maxWidth: .infinity , maxHeight: 550)
+                .padding(.horizontal)
+                .foregroundStyle(.complementar)
+            VStack(alignment: .center){
+                Image(systemName: "photo.badge.plus.fill")
+                    .foregroundStyle(.black)
+                    .font(.system(size: 120))
+                Text("Choose some pics to show here :)")
+                    .fontWeight(.semibold)
+                    .font(.system(size: 20))
+                    .padding(.bottom)
+                Text("When you have photos in this catalog they will be displayed here")
+                    .font(.system(size: 18))
+                    .frame(width: 270)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.top , 32)
+        Spacer()
+
     }
 }
 

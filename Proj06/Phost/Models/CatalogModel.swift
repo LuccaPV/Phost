@@ -4,18 +4,20 @@
 //
 //  Created by Lucca Pivoto on 22/07/25.
 //
-import SwiftUI
 import Foundation
+import SwiftData
 
-struct CatalogModel{
-    let id: UUID = UUID()
-    @State var title: String
-//    @State var atachedTags = TagsViewModel().tags
-    @State var imageShown: Image
+@Model
+class CatalogModel{
+    var id: UUID = UUID()
+    var title: String
+    var imageShown: Data?
+    var images: [Data?]
     
-    init(title: String,/* atachedTags: [TagsModel] = TagsViewModel().tags*/ imageShown: Image) {
+    
+    init(title: String, imageShown: Data?, images: [Data?]) {
         self.title = title
-//        self.atachedTags = atachedTags
         self.imageShown = imageShown
+        self.images = images
     }
 }

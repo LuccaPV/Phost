@@ -39,7 +39,6 @@ class CatalogViewModel: ObservableObject{
     }
     func getCatalog() {
         catalogs = CatalogsDataController.shared.fetchAllCatalogs()
-        print(catalogs)
     }
     
     func createCatalogs(id: UUID/*, atachedTags: String*/, catalogTitle: String, imageShown: Data){
