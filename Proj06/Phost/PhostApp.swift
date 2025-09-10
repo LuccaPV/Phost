@@ -6,13 +6,15 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct PhostApp: App {
     var body: some Scene {
         WindowGroup {
-            YourCatalogsView()
+            ContentView()
         }
+        .modelContainer(for: CatalogModel.self)
     }
 }
 

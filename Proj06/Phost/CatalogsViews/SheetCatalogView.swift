@@ -7,13 +7,13 @@
 import SwiftUI
 import Foundation
 import PhotosUI
+import SwiftData
 
 struct SheetCatalogView: View{
-    //    @StateObject var tagViewModel = TagsViewModel()
-    @StateObject var catalogImageViewModel = Catalog_ImageViewModel()
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
     @ObservedObject var catalogViewModel: CatalogViewModel
-    @StateObject var imageViewModel = ImageViewModel()
+    @State var showingAlert: Bool = false
     
     
     var imageWidth: CGFloat = 180
@@ -53,6 +53,10 @@ struct SheetCatalogView: View{
                     }
                 }
             }
+        }
+        .onDisappear(){
+            catalogViewModel.selectedPickerImage = nil
+            catalogViewModel.selectedUIImage = nil
         }
         Text(catalogViewModel.catalogTitle)
             .font(.system(size : 32))
@@ -103,33 +107,24 @@ struct SheetCatalogView: View{
             .toolbar(content: {
                 ToolbarItem {
                     Button {
-                        catalogViewModel.selectedImage = catalogViewModel.selectedUIImage?.pngData()
-                        
-                        catalogViewModel.createCatalogs(id: catalogViewModel.id, catalogTitle: catalogViewModel.catalogTitle, imageShown: catalogViewModel.selectedImage!)
-                        
-                        let imageUUID = UUID()
-                        imageViewModel.createImage(imageUUID, catalogViewModel.selectedImage!)
-                        imageViewModel.createImage(imageUUID, catalogViewModel.selectedImage!)
-                        imageViewModel.createImage(imageUUID, catalogViewModel.selectedImage!)
-                        imageViewModel.createImage(imageUUID, catalogViewModel.selectedImage!)
-                        
-                        
-                        
-                        catalogImageViewModel.createRelationship(catalogID: catalogViewModel.id, imageUUID)
-                        //                        catalogViewModel.selectedImage = catalogViewModel.selectedUIImage?.pngData()
-                        //                        
-                        //                        catalogViewModel.createCatalogs(id: catalogViewModel.id, catalogTitle: catalogViewModel.catalogTitle, imageShown: catalogViewModel.selectedImage!)
-                        //                        
-                        //                        imageViewModel.createImage(imageViewModel.id, catalogViewModel.selectedImage!)
-                        //                        
-                        //                        
-                        //                        catalogImageViewModel.createRelationship( catalogID: catalogViewModel.id, imageViewModel.id)
-                        
-                        dismiss()
-                    } label: {
+                        if let variavel = catalogViewModel.selectedUIImage{
+                            catalogViewModel.selectedImage = catalogViewModel.imageToData(variavel)
+                            context.insert(CatalogModel(title: catalogViewModel.catalogTitle, imageShown: catalogViewModel.selectedImage, images: catalogViewModel.images))
+                            try? context.save()
+                            dismiss()
+                        } else{
+                            showingAlert.toggle()
+                        }
+                    }
+                    label: {
                         Text("Create Catalog")
                             .foregroundStyle(Color.highlight)
                             .fontWeight(.bold)
+                    }
+                    .alert(isPresented: $showingAlert){
+                        Alert(
+                            title: Text("Escolha uma foto para seu catalogo!"),
+                            dismissButton: .default(Text("Ok")))
                     }
                 }
             })

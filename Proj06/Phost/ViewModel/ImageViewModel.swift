@@ -26,17 +26,7 @@ class ImageViewModel: ObservableObject{
         ImageDataController.shared.deleteUserImage(image)
         self.objectWillChange.send()
     }
-    
-    func imageToData(_ userImage: UIImage) -> Data{
-        var result: Data = Data()
-        result = userImage.pngData() ?? Data()
-        return result
-    }
-    func dataToImage(_ userData: Data) -> UIImage{
-        let result = UIImage(data : userData)
-        return result ?? UIImage()
-    }
-    
+        
     func getImagesIds(_ images: [UserImage]) -> [UUID]{
         var imagesIds: [UUID] = []
         for image in images {

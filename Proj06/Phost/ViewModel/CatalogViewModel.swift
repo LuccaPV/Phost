@@ -8,13 +8,13 @@
 import SwiftUI
 import Foundation
 import PhotosUI
+import SwiftData
+
 
 class CatalogViewModel: ObservableObject{
-//    @Published var tagsViewModel = TagsViewModel()
-    @Published var imageViewModel = ImageViewModel()
-//    @Published var attachedTags: String = " "
+    @Environment(\.modelContext) private var context
+    @Published var images: [Data?] = []
     @Published var id: UUID = UUID()
-    @Published var catalogs: [Catalog] = []
     @Published var catalogTitle: String = " "
     @Published var selectedPickerImage: PhotosPickerItem? = nil{
         didSet{
@@ -23,7 +23,6 @@ class CatalogViewModel: ObservableObject{
     }
     @Published var selectedUIImage: UIImage? = nil
     @Published var selectedImage: Data? = nil
-    @Published var showTags: Bool = false
     
     func setImage(from selection : PhotosPickerItem? ){
         guard let selection else{ return }
@@ -37,29 +36,73 @@ class CatalogViewModel: ObservableObject{
             }
         }
     }
-    func getCatalog() {
-        catalogs = CatalogsDataController.shared.fetchAllCatalogs()
-    }
     
-    func createCatalogs(id: UUID/*, atachedTags: String*/, catalogTitle: String, imageShown: Data){
-        let result = CatalogsDataController.shared.createCatalog(title: catalogTitle, imageShown: imageShown, id: id)
-        self.catalogs.append(result)
-    }
-    func deleteAll(_ catalogs: [Catalog]){
-        for catalogo in catalogs{
-            deleteCatalog(catalogo)
+    //This func creates catalogs and trys to saves the context
+    func createCatalogs(_ catalog: CatalogModel){
+        context.insert(catalog)
+        do{
+            try context.save()
+        }
+        catch{
+            print("Erro ao criar o catalogo: \(error.localizedDescription)")
         }
     }
-    func deleteCatalog(_ catalog: Catalog){
-        CatalogsDataController.shared.deleteToDo(catalog)
-        self.objectWillChange.send()
+    
+    //This func deletes one catalog and trys to saves the context
+    func deleteCatalog(_ catalog: CatalogModel){
+        context.delete(catalog)
+        do{
+            try context.save()
+        }
+        catch{
+            print("Erro ao deletar o catalogo: \(error.localizedDescription)")
+        }
     }
     
-    func apendTagsUIids(_ tags: [TagsModel]) -> [UUID]{
-        var result : [UUID] = []
-        for tag in tags{
-            result.append(tag.id)
+    //This func updates the catalog title and trys to saves the context
+    func updateCatalogTitle(_ catalog: CatalogModel,_ novoValor: String){
+        catalog.title = novoValor
+        do{
+            try context.save()
         }
+        catch{
+            print("Erro ao salvar o novo nome: \(error.localizedDescription)")
+        }
+    }
+    
+    //This func updates the catalog banner and trys to saves the context
+    func updateCatalogBanner(_ catalog: CatalogModel,_ novoValor: Data){
+        catalog.imageShown = novoValor
+        do{
+            try context.save()
+        }
+        catch{
+            print("Erro ao salvar a nova imagem de capa: \(error.localizedDescription)")
+        }
+    }
+    
+    //This func updates the images inside a catalog and trys to saves the context
+    func updateCatalogImages(_ catalog: CatalogModel,_ novoValor: [Data]){
+        catalog.images = novoValor
+        do{
+            try context.save()
+        }
+        catch{
+            print("Erro ao salvar o novo vetor de imagens: \(error.localizedDescription)")
+        }
+    }
+    
+    func imageToData(_ userImage: UIImage) -> Data{
+        var result: Data = Data()
+        result = userImage.pngData() ?? Data()
         return result
     }
+    
+    func dataToImage(_ userData: Data) -> UIImage{
+        let result = UIImage(data : userData)
+        return result ?? UIImage()
+    }
 }
+
+
+

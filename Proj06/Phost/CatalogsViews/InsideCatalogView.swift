@@ -11,13 +11,12 @@ import PhotosUI
 
 ///Struct encarregada da representação vizual da parte interna do catalogo(Incompleta)
 struct InsideCatalogView: View{
+    @Environment(\.modelContext) private var context
+    @State var catalogo: CatalogModel
+    @State var image: [Data?]
     
-    @State var catalogo: Catalog
-    @State var image: [UserImage]
-    
-    @ObservedObject var catalogImage: Catalog_ImageViewModel
     @ObservedObject var catalogViewModel: CatalogViewModel
-    @ObservedObject var imageViewModel: ImageViewModel
+    @State var catalogDataImages: [Data] = []
     @State var catalogUIImages: [UIImage] = []
     @State var photosPickerItems: [PhotosPickerItem] = []
     @State var vstackOrientation: HorizontalAlignment = .center
@@ -30,10 +29,7 @@ struct InsideCatalogView: View{
                 noImages
             }
         }
-        .onAppear{
-            catalogImage.getRelationships()
-            catalogUIImages = showAllImages(getAllImages( image , getAllImagesIds(catalogo, catalogImage.relationships)))
-        }.toolbar(content:{
+        .toolbar(content:{
             ToolbarItem(placement: .topBarTrailing){
                 PhotosPicker(selection: $photosPickerItems , matching: .images){
                     Image(systemName: "plus.app.fill")
@@ -42,21 +38,21 @@ struct InsideCatalogView: View{
                 }
             }
         })
-        .onAppear(){
-            catalogImage.getRelationships()
-            catalogImage.getNumberOfPics()
-        }
         .onChange(of: photosPickerItems){
             //Esta task realiza a conversão de uma foto para uma UIImage
             Task{
                 for item in photosPickerItems{
                     if let data = try? await item.loadTransferable(type: Data.self){
+                        catalogDataImages.append(data)
                         if let image = UIImage(data: data){
                             catalogUIImages.append(image)
-                            let imageUUID = UUID()
-                            imageViewModel.createImage(imageUUID, imageViewModel.imageToData(image))
-                            
-                            catalogImage.createRelationship(catalogID: catalogViewModel.id, imageUUID)
+                            catalogo.images = catalogDataImages
+                            do{
+                                try context.save()
+                            }
+                            catch{
+                                print("Deu pau na hora de salvar o vetor de imagens dentro do catalogo: \(error.localizedDescription)")
+                            }
                         }
                     }
                 }
@@ -165,13 +161,13 @@ private extension InsideCatalogView{
         return result.compactMap { $0.image }
         
     }
-    func showAllImages(_ dataVector: [Data]) -> [UIImage]{
-        var result: [UIImage] = []
-        for data in dataVector{
-            result.append(imageViewModel.dataToImage(data))
-        }
-        return result
-    }
+//    func showAllImages(_ dataVector: [Data]) -> [UIImage]{
+//        var result: [UIImage] = []
+//        for data in dataVector{
+//            result.append(imageViewModel.dataToImage(data))
+//        }
+//        return result
+//    }
     
     //    func test() {
     //        let uuids = [UUID(), UUID(), UUID()]
