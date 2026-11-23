@@ -1,28 +1,29 @@
 //
 //  StartChoosing.swift
-//  Proj06
+//  Phost
 //
 //  Created by Lucca Pivoto on 30/07/25.
 //
 import SwiftUI
-import Foundation
 
+/// Uma carta do swipe. Arrastar para a direita = keep, para a esquerda = nope.
 struct StartChoosing: View{
+    let photo: Photo
+    /// Chamado depois que a carta sai da tela. `true` = keep.
+    let onSwipe: (_ keep: Bool) -> Void
+
     @State private var xOffSet: CGFloat = 0
     @State private var degrees: Double = 0
     var body: some View{
-        ZStack(alignment: .bottom){
-            ZStack(alignment: .top){
-                    Image("ImagemTeste01 1")
-                    .resizable()
-                    .scaledToFit()
-                KeepStanpView(xOffSet: $xOffSet)
-            }.clipShape(RoundedRectangle(cornerRadius: 10))
+        ZStack(alignment: .top){
+            AssetImage(assetID: photo.assetID,
+                       pointSize: CGSize(width: SizeConstants.cardWidth, height: SizeConstants.cardHeight))
+            KeepStanpView(xOffSet: $xOffSet)
         }
         .frame(width: SizeConstants.cardWidth , height: SizeConstants.cardHeight)
+        .clipShape(RoundedRectangle(cornerRadius: 10))
         .offset(x: xOffSet)
         .rotationEffect(.degrees(degrees))
-        .animation(.snappy , value: xOffSet)
         .gesture(
             DragGesture()
                 .onChanged(onDragChanged)
@@ -35,23 +36,24 @@ struct StartChoosing: View{
 extension StartChoosing {
     ///Função que defini a posição e angulação do card no centro da tela
     func returnToCenter(){
-        xOffSet = 0
-        degrees = 0
+        withAnimation(.snappy){
+            xOffSet = 0
+            degrees = 0
+        }
     }
-    ///Função que defini os valores de posição e angulação para quando o card sairá de tela.(Direita)
-    func swipeRight(){
-        xOffSet = 500
-        degrees = 12
-    }
-    ///Função que defini os valores de posição e angulação para quando o card sairá de tela.(Direita)
-    func swipeLeft(){
-        xOffSet = -500
-        degrees = -12
+    ///Tira o card da tela pela direita (keep) ou esquerda (nope) e avisa quem chamou quando a animação acabar.
+    func swipe(keep: Bool){
+        withAnimation(.snappy){
+            xOffSet = keep ? 500 : -500
+            degrees = keep ? 12 : -12
+        } completion: {
+            onSwipe(keep)
+        }
     }
 }
 
 extension StartChoosing {
-    ///Altera gradativamente a posição e angulac1ão do card conforme ele se move dando o efeito desejado
+    ///Altera gradativamente a posição e angulação do card conforme ele se move dando o efeito desejado
     func onDragChanged(_ value: _ChangedGesture<DragGesture>.Value){
         xOffSet = value.translation.width
         degrees = Double(value.translation.width / 25)
@@ -59,20 +61,11 @@ extension StartChoosing {
     ///Função que valida quando o card sairá da tela, e quando ocorrer como o app reagirá
     func onDragEnded(_ value: _ChangedGesture<DragGesture>.Value){
         let width = value.translation.width
-        
+
         if abs(width) <= abs(SizeConstants.screenCutoff){
             returnToCenter()
             return
         }
-        if width >= SizeConstants.screenCutoff{
-            swipeRight()
-        } else {
-            swipeLeft()
-        }
+        swipe(keep: width > 0)
     }
-}
-
-
-#Preview {
-    StartChoosing()
 }

@@ -11,7 +11,7 @@ import SwiftData
 struct YourCatalogsView: View{
     @Environment(\.modelContext) private var context
     @Query var catalogs: [CatalogModel]
-    @ObservedObject var catalogViewModel = CatalogViewModel()
+    @StateObject var catalogViewModel = CatalogViewModel()
     let paddingValue: Int = 40
     @State var showButton: Bool = false
     var body: some View{
@@ -19,8 +19,8 @@ struct YourCatalogsView: View{
             VStack{
                 List(){
                     ForEach(catalogs){catalogo in
-                        NavigationLink(destination: InsideCatalogView(catalogo: catalogo, image: catalogo.images, catalogViewModel: catalogViewModel)){
-                            CatalogView(catalogo: catalogo, viewModel: catalogViewModel)
+                        NavigationLink(destination: InsideCatalogView(catalogo: catalogo)){
+                            CatalogView(catalogo: catalogo)
                         }.swipeActions(allowsFullSwipe: false){
                             Button(role: .destructive) {
                                 context.delete(catalogo)

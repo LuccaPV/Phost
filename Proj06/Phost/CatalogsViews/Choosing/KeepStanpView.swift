@@ -14,7 +14,7 @@ struct KeepStanpView: View{
         HStack{
             Text("KEEP")
                 .fontWeight(.heavy)
-                .foregroundStyle(.green)
+                .foregroundStyle(.greenTag)
                 .font(.title)
                 .overlay {
                     RoundedRectangle(cornerRadius: 4)
@@ -26,7 +26,7 @@ struct KeepStanpView: View{
             
             Spacer()
             
-            Text("NOOP")
+            Text("NOPE")
                 .fontWeight(.heavy)
                 .foregroundStyle(.redTag)
                 .font(.title)

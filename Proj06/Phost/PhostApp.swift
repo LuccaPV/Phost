@@ -14,7 +14,7 @@ struct PhostApp: App {
         WindowGroup {
             ContentView()
         }
-        .modelContainer(for: CatalogModel.self)
+        .modelContainer(for: [CatalogModel.self, Photo.self])
     }
 }
 

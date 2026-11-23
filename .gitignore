@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+
+# Xcode: estado pessoal de cada pessoa (janelas abertas, breakpoints, esquemas)
+xcuserdata/
+*.xcuserstate
+
+# Xcode: arquivos gerados no build
+build/
+DerivedData/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager
+.swiftpm/
+.build/
+
+# Exportações e cópias compactadas do projeto
+*.zip

@@ -14,6 +14,7 @@ struct SheetCatalogView: View{
     @Environment(\.modelContext) private var context
     @ObservedObject var catalogViewModel: CatalogViewModel
     @State var showingAlert: Bool = false
+    @State private var alertMessage: String = ""
     
     
     var imageWidth: CGFloat = 180
@@ -30,15 +31,16 @@ struct SheetCatalogView: View{
                     .frame(width: 234 , height: 186)
                     .foregroundStyle(.complementar)
                 VStack(){
-                    if catalogViewModel.selectedUIImage != nil{
-                        PhotosPicker(selection: $catalogViewModel.selectedPickerImage){
-                            Image(uiImage: catalogViewModel.selectedUIImage!)
+                    if let cover = catalogViewModel.coverPreview{
+                        PhotosPicker(selection: $catalogViewModel.selectedPickerImage, matching: .images){
+                            Image(uiImage: cover)
                                 .resizable()
+                                .scaledToFill()
                                 .frame(width: imageWidth, height: imageHeight)
                                 .clipShape(RoundedRectangle(cornerRadius: 6))
                         }
                     }else {
-                        PhotosPicker(selection: $catalogViewModel.selectedPickerImage){
+                        PhotosPicker(selection: $catalogViewModel.selectedPickerImage, matching: .images){
                             VStack{
                                 Image(systemName: "square.and.arrow.down")
                                     .foregroundStyle(.black)
@@ -55,8 +57,7 @@ struct SheetCatalogView: View{
             }
         }
         .onDisappear(){
-            catalogViewModel.selectedPickerImage = nil
-            catalogViewModel.selectedUIImage = nil
+            catalogViewModel.reset()
         }
         Text(catalogViewModel.catalogTitle)
             .font(.system(size : 32))
@@ -78,43 +79,29 @@ struct SheetCatalogView: View{
                 .headerProminence(.increased)
                 .font(.system(size: 24))
                 .fontWeight(.semibold)){
-                    TextField("Write something (15 max)", text: $catalogViewModel.catalogTitle)
+                    TextField("Write something (\(limitTxt) max)", text: $catalogViewModel.catalogTitle)
                         .onChange(of: catalogViewModel.catalogTitle, {
                             catalogViewModel.catalogTitle = String(catalogViewModel.catalogTitle.prefix(limitTxt))
                         })
                 }
-            //            Section(header: Text("Catalog Tags")
-            //                .headerProminence(.increased)
-            //                .font(.system(size: 24))
-            //                .fontWeight(.semibold))
-            //            {
-            //                ForEach(tagViewModel.tags , id:\.id){tag in
-            //                    HStack{
-            //                        Button(){
-            //                            tag.
-            //                        } label:{
-            //                            if tag.isChecked{
-            //                                Image(systemName: "square.fill")}
-            //                            else{
-            //                                Image(systemName: "square")
-            //                            }
-            //
-            //                        }
-            //                        SheetTagView(tagColor: tag.color, tagTitle: tag.name)
-            //                    }
-            //                }
         }.navigationTitle("Create Your Catalog")
             .toolbar(content: {
                 ToolbarItem {
                     Button {
-                        if let variavel = catalogViewModel.selectedUIImage{
-                            catalogViewModel.selectedImage = catalogViewModel.imageToData(variavel)
-                            context.insert(CatalogModel(title: catalogViewModel.catalogTitle, imageShown: catalogViewModel.selectedImage, images: catalogViewModel.images))
-                            try? context.save()
-                            dismiss()
-                        } else{
-                            showingAlert.toggle()
+                        let title = catalogViewModel.catalogTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+                        guard let cover = catalogViewModel.coverThumbnail else{
+                            alertMessage = "Escolha uma foto para seu catalogo!"
+                            showingAlert = true
+                            return
                         }
+                        guard !title.isEmpty else{
+                            alertMessage = "Dê um nome para seu catalogo!"
+                            showingAlert = true
+                            return
+                        }
+                        context.insert(CatalogModel(title: title, imageShown: cover))
+                        try? context.save()
+                        dismiss()
                     }
                     label: {
                         Text("Create Catalog")
@@ -123,22 +110,17 @@ struct SheetCatalogView: View{
                     }
                     .alert(isPresented: $showingAlert){
                         Alert(
-                            title: Text("Escolha uma foto para seu catalogo!"),
+                            title: Text(alertMessage),
                             dismissButton: .default(Text("Ok")))
                     }
                 }
             })
     }
-    
-    //            .font(.system(size: 24)))
-    
 }
 
-
-
-
-
-
-//#Preview {
-//    SheetCatalogView()
-//}
+#Preview {
+    NavigationStack {
+        SheetCatalogView(catalogViewModel: CatalogViewModel())
+    }
+    .modelContainer(for: CatalogModel.self, inMemory: true)
+}
