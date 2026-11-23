@@ -1,48 +1,49 @@
 //
-//  Untitled.swift
-//  Proj06
+//  KeepStanpView.swift
+//  Phost
 //
 //  Created by Lucca Pivoto on 31/07/25.
 //
 
 import SwiftUI
-import Foundation
 
+/// Carimbos "KEEP" e "NOPE" que aparecem conforme a carta é arrastada.
+/// O tamanho acompanha a largura da carta.
 struct KeepStanpView: View{
-    @Binding var xOffSet: CGFloat
+    let xOffSet: CGFloat
+    /// Distância em que o carimbo fica totalmente visível.
+    let cutoff: CGFloat
+    let cardWidth: CGFloat
+
+    /// 1 na carta de referência (~373 pt, iPhone 16); menor ou maior em outras telas.
+    private var scale: CGFloat { cardWidth / 373 }
+    private var progress: Double { Double(xOffSet / max(cutoff, 1)) }
+
     var body: some View{
         HStack{
-            Text("KEEP")
-                .fontWeight(.heavy)
-                .foregroundStyle(.green)
-                .font(.title)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 4)
-                        .stroke(.greenTag , lineWidth: 5)
-                        .frame(width: 100 , height: 48)
-                }
+            stamp("KEEP", color: .greenTag)
                 .rotationEffect(.degrees(-45))
-                .opacity(Double(xOffSet / SizeConstants.screenCutoff))
-            
+                .opacity(progress)
             Spacer()
-            
-            Text("NOOP")
-                .fontWeight(.heavy)
-                .foregroundStyle(.redTag)
-                .font(.title)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 4)
-                        .stroke(.redTag , lineWidth: 5)
-                        .frame(width: 100 , height: 48)
-                }
+            stamp("NOPE", color: .redTag)
                 .rotationEffect(.degrees(50))
-                .opacity(Double(xOffSet / SizeConstants.screenCutoff) * -1)
-            
+                .opacity(-progress)
         }
-        .padding(40)
+        .padding(40 * scale)
+    }
+
+    private func stamp(_ text: String, color: Color) -> some View{
+        Text(text)
+            .font(.system(size: 28 * scale, weight: .heavy))
+            .foregroundStyle(color)
+            .overlay {
+                RoundedRectangle(cornerRadius: 4 * scale)
+                    .stroke(color, lineWidth: 5 * scale)
+                    .frame(width: 100 * scale, height: 48 * scale)
+            }
     }
 }
 
 #Preview{
-    KeepStanpView(xOffSet: .constant(20))
+    KeepStanpView(xOffSet: 60, cutoff: 150, cardWidth: 373)
 }

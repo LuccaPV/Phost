@@ -1,87 +1,90 @@
 //
 //  YourCatalogsView.swift
-//  Proj06
+//  Phost
 //
 //  Created by Lucca Pivoto on 21/07/25.
 //
 import SwiftUI
-import Foundation
 import SwiftData
 
 struct YourCatalogsView: View{
     @Environment(\.modelContext) private var context
     @Query var catalogs: [CatalogModel]
-    @ObservedObject var catalogViewModel = CatalogViewModel()
-    let paddingValue: Int = 40
-    @State var showButton: Bool = false
+    @State private var showingCreate = false
+    /// Catálogo esperando confirmação para ser apagado.
+    @State private var catalogToDelete: CatalogModel?
+
     var body: some View{
         NavigationStack(){
-            VStack{
-                List(){
-                    ForEach(catalogs){catalogo in
-                        NavigationLink(destination: InsideCatalogView(catalogo: catalogo, image: catalogo.images, catalogViewModel: catalogViewModel)){
-                            CatalogView(catalogo: catalogo, viewModel: catalogViewModel)
-                        }.swipeActions(allowsFullSwipe: false){
-                            Button(role: .destructive) {
-                                context.delete(catalogo)
-                            } label: {
-                                Label("Delete", systemImage: "trash")
-                            }
+            List(){
+                ForEach(catalogs){catalogo in
+                    NavigationLink(destination: InsideCatalogView(catalogo: catalogo)){
+                        CatalogView(catalogo: catalogo)
+                    }
+                    .swipeActions(allowsFullSwipe: false){
+                        // Sem `role: .destructive` para a linha não sumir antes da confirmação.
+                        Button {
+                            catalogToDelete = catalogo
+                        } label: {
+                            Label("Delete", systemImage: "trash")
                         }
+                        .tint(.red)
+                    }
+                    .accessibilityAction(named: "Delete catalog"){
+                        catalogToDelete = catalogo
                     }
                 }
-            }.navigationTitle("Your catalogs")
-                .onAppear(){
-                    UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge , .sound]){ success, error in
-                        if success{
-                            print("Tudo Pronto")
-                        } else if let error{
-                            print(error.localizedDescription)
-                        }
-                        
+            }
+            .overlay{
+                if catalogs.isEmpty {
+                    ContentUnavailableView{
+                        Label("No catalogs yet", systemImage: "photo.stack")
+                    } description: {
+                        Text("Create a catalog to start choosing your photos.")
+                    } actions: {
+                        Button("Create catalog"){ showingCreate = true }
+                            .buttonStyle(.borderedProminent)
+                            .tint(.highlight)
                     }
                 }
-                .toolbar(content: {
-                    ToolbarItem(placement: .topBarTrailing){
-                        Button(){
-                            let notificationContent = UNMutableNotificationContent()
-                            notificationContent.title = " Venha continuar seu projeto 😃 "
-                            notificationContent.subtitle = "Faz mais de 3 dias que você tem projetos não visitados"
-                            notificationContent.sound = UNNotificationSound.defaultRingtone
-                            
-                            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false)
-                            
-                            let request = UNNotificationRequest(identifier: UUID().uuidString, content: notificationContent, trigger: trigger)
-                            
-                            UNUserNotificationCenter.current().add(request)
-                            
-                        } label:{
-                            Image(systemName: "bell.fill")
-                                .font(.system(size: 28))
-                                .foregroundStyle(Color.gray)
-                        }
+            }
+            .navigationTitle("Your catalogs")
+            .toolbar(content: {
+                ToolbarItem(placement: .topBarTrailing){
+                    Button{
+                        showingCreate = true
+                    } label:{
+                        Image(systemName: "plus.app.fill")
+                            .font(.system(size: 32))
+                            .foregroundStyle(Color.highlight)
                     }
-                    ToolbarItem(placement: .topBarTrailing){
-                        NavigationLink() {
-                            SheetCatalogView(catalogViewModel: catalogViewModel)
-                        }label: {
-                            Image(systemName: "plus.app.fill")
-                                .font(.system(size: 32))
-                                .foregroundStyle(Color.highlight)
-                        }
-                    }
-                })
+                    .accessibilityLabel("Create catalog")
+                }
+            })
+            .sheet(isPresented: $showingCreate){
+                NavigationStack{
+                    SheetCatalogView()
+                }
+            }
+            .confirmationDialog(
+                "Delete “\(catalogToDelete?.title ?? "")”?",
+                isPresented: Binding(get: { catalogToDelete != nil }, set: { if !$0 { catalogToDelete = nil } }),
+                titleVisibility: .visible,
+                presenting: catalogToDelete
+            ){ catalogo in
+                Button("Delete catalog", role: .destructive){
+                    if let video = catalogo.coverVideoFile { CoverStorage.remove(video) }
+                    context.delete(catalogo)
+                    try? context.save()
+                }
+            } message: { _ in
+                Text("The photos stay in your library.")
+            }
         }
-        
     }
 }
 
-
-
-
-
-
-
 #Preview {
     YourCatalogsView()
+        .modelContainer(for: CatalogModel.self, inMemory: true)
 }
