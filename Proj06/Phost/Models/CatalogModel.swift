@@ -11,8 +11,12 @@ import SwiftData
 final class CatalogModel {
     var title: String
     /// Miniatura pequena (JPEG) da capa, guardada no app para a home abrir rápido
-    /// mesmo sem acesso à galeria.
+    /// mesmo sem acesso à galeria. Se a capa for um vídeo, é o primeiro quadro dele.
     var imageShown: Data?
+    /// Capa animada pronta (`CoverPreset.id`). Quando existe, tem prioridade sobre a imagem.
+    var coverPresetID: String? = nil
+    /// Nome do clipe de 3 s da capa em vídeo, dentro de `CoverStorage.folder`.
+    var coverVideoFile: String? = nil
     /// As fotos do catálogo. Guardam só a referência para a galeria, não a imagem.
     @Relationship(deleteRule: .cascade, inverse: \Photo.catalog)
     var photos: [Photo] = []

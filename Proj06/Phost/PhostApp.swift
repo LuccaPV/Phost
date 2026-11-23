@@ -17,7 +17,3 @@ struct PhostApp: App {
         .modelContainer(for: [CatalogModel.self, Photo.self])
     }
 }
-
-#Preview(){
-    YourCatalogsView()
-}
