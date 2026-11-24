@@ -5,6 +5,7 @@
 
 import Photos
 import UIKit
+import UniformTypeIdentifiers
 
 /// Acesso às fotos da galeria a partir do `localIdentifier` salvo em `Photo.assetID`.
 enum PhotoLibrary {
@@ -89,6 +90,74 @@ enum PhotoLibrary {
             }
         }
         return sum / count / 255
+    }
+
+    // MARK: Exportar
+
+    /// Bytes originais da foto (HEIC, JPEG, PNG…), na qualidade máxima, e o tipo deles.
+    /// Baixa do iCloud se precisar.
+    private static func originalData(for asset: PHAsset) async -> (data: Data, uti: String?)? {
+        let options = PHImageRequestOptions()
+        options.deliveryMode = .highQualityFormat
+        options.version = .current          // com as edições que o usuário fez no app Fotos
+        options.isNetworkAccessAllowed = true
+        return await withCheckedContinuation { continuation in
+            PHImageManager.default().requestImageDataAndOrientation(for: asset, options: options) { data, uti, _, _ in
+                continuation.resume(returning: data.map { ($0, uti) })
+            }
+        }
+    }
+
+    /// Grava as fotos em arquivos temporários, com o nome original, para mandar a outros apps
+    /// (Instagram, editores…) pela folha de compartilhamento. Fotos que não carregam ficam de fora.
+    static func exportFiles(for assetIDs: [String]) async -> [URL] {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("Export", isDirectory: true)
+        try? FileManager.default.removeItem(at: folder) // apaga a exportação anterior
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+
+        var urls: [URL] = []
+        for asset in assets(for: assetIDs) {
+            guard let (data, uti) = await originalData(for: asset) else { continue }
+            let original = PHAssetResource.assetResources(for: asset).first?.originalFilename ?? "Photo"
+            let ext = uti.flatMap { UTType($0)?.preferredFilenameExtension } ?? "jpg"
+            var url = folder.appendingPathComponent((original as NSString).deletingPathExtension)
+                .appendingPathExtension(ext)
+            // Duas fotos com o mesmo nome (IMG_0001 de câmeras diferentes) não se sobrescrevem.
+            if FileManager.default.fileExists(atPath: url.path) {
+                url = folder.appendingPathComponent("\(url.deletingPathExtension().lastPathComponent)-\(urls.count + 1)")
+                    .appendingPathExtension(ext)
+            }
+            if (try? data.write(to: url)) != nil { urls.append(url) }
+        }
+        return urls
+    }
+
+    /// Salva na galeria uma cópia de cada foto, com a data de agora: as cópias aparecem
+    /// no fim da galeria, como fotos novas. As originais não mudam. Devolve quantas foram salvas.
+    static func saveCopies(of assetIDs: [String]) async throws -> Int {
+        var copies: [Data] = []
+        for asset in assets(for: assetIDs) {
+            if let (data, _) = await originalData(for: asset) { copies.append(data) }
+        }
+        guard !copies.isEmpty else { return 0 }
+        let now = Date.now
+        try await PHPhotoLibrary.shared().performChanges {
+            for data in copies {
+                let request = PHAssetCreationRequest.forAsset()
+                request.addResource(with: .photo, data: data, options: nil)
+                request.creationDate = now
+            }
+        }
+        return copies.count
+    }
+
+    /// Os PHAssets na mesma ordem dos IDs (a busca da galeria não garante a ordem).
+    private static func assets(for assetIDs: [String]) -> [PHAsset] {
+        var byID: [String: PHAsset] = [:]
+        PHAsset.fetchAssets(withLocalIdentifiers: assetIDs, options: nil).enumerateObjects { asset, _, _ in
+            byID[asset.localIdentifier] = asset
+        }
+        return assetIDs.compactMap { byID[$0] }
     }
 
     /// Gera um JPEG pequeno a partir dos bytes da imagem, para usar como capa do catálogo.

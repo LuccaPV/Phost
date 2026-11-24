@@ -26,6 +26,21 @@ struct AssetImage: View {
     @State private var image: UIImage?
     @State private var isMissing = false
 
+    /// Última imagem carregada de cada foto. Uma `AssetImage` nova da mesma foto já nasce com ela:
+    /// a prévia do arrasto, que é desenhada na hora, aparece com a foto em vez do "carregando".
+    private static let cache: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.countLimit = 150
+        return cache
+    }()
+
+    init(assetID: String, pointSize: CGSize = CGSize(width: 150, height: 150), mode: Mode = .fill) {
+        self.assetID = assetID
+        self.pointSize = pointSize
+        self.mode = mode
+        _image = State(initialValue: Self.cache.object(forKey: assetID as NSString))
+    }
+
     var body: some View {
         content
             // O toque fica só dentro do quadro da foto. Sem isso, uma foto muito alta em `.fill`
@@ -33,8 +48,10 @@ struct AssetImage: View {
             .contentShape(Rectangle())
             .task(id: assetID) {
                 let pixels = CGSize(width: pointSize.width * displayScale, height: pointSize.height * displayScale)
-                image = await PhotoLibrary.image(for: assetID, targetSize: pixels)
-                isMissing = image == nil
+                let loaded = await PhotoLibrary.image(for: assetID, targetSize: pixels)
+                if let loaded { Self.cache.setObject(loaded, forKey: assetID as NSString) }
+                image = loaded
+                isMissing = loaded == nil
             }
     }
 

@@ -249,6 +249,7 @@
 				DEVELOPMENT_TEAM = 7Q83A6M4C7;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Phost-Info.plist";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Phost shows the photos in your catalogs straight from your library, without making copies.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -278,6 +279,7 @@
 				DEVELOPMENT_TEAM = 7Q83A6M4C7;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Phost-Info.plist";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Phost shows the photos in your catalogs straight from your library, without making copies.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
