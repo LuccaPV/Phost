@@ -14,19 +14,19 @@ struct CoverPreset: Identifiable {
     let colors: [Color]   // c1, c2, c3
 
     static let all: [CoverPreset] = [
-        CoverPreset(id: "ink", name: "Ink", shader: "liquid",
+        CoverPreset(id: "ink", name: String(localized: "Ink"), shader: "liquid",
                     colors: [Color(white: 0.08), Color(white: 0.30), .white]),
-        CoverPreset(id: "marble", name: "Marble", shader: "marble",
+        CoverPreset(id: "marble", name: String(localized: "Marble"), shader: "marble",
                     colors: [.highlight, .yellowTag, .white]),
-        CoverPreset(id: "topo", name: "Topographic", shader: "topo",
+        CoverPreset(id: "topo", name: String(localized: "Topographic"), shader: "topo",
                     colors: [Color(red: 0.118, green: 0.110, blue: 0.110),   // fundo escuro do app
                              Color(red: 0.353, green: 0.329, blue: 0.325),   // linhas finas
                              .highlight]),                                   // linhas grossas
-        CoverPreset(id: "silk", name: "Silk", shader: "silk",
+        CoverPreset(id: "silk", name: String(localized: "Silk"), shader: "silk",
                     colors: [Color(red: 0.420, green: 0.322, blue: 0.0),     // mostarda escuro
                              .yellowTag,
                              Color(red: 0.953, green: 0.871, blue: 0.604)]), // mostarda claro
-        CoverPreset(id: "lightleak", name: "Light leak", shader: "lightLeak",
+        CoverPreset(id: "lightleak", name: String(localized: "Light leak"), shader: "lightLeak",
                     colors: [Color(red: 0.118, green: 0.110, blue: 0.110),   // fundo escuro do app
                              .redTag,
                              Color(red: 1.0, green: 0.890, blue: 0.702)]),   // creme
@@ -72,10 +72,10 @@ struct PresetsView: View{
         Button(action: action){
             ShaderCover(preset: preset)
                 .aspectRatio(131.0 / 80.0, contentMode: .fit)
-                .clipShape(RoundedRectangle(cornerRadius: 15))
+                .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
                 .overlay{
                     if isSelected {
-                        RoundedRectangle(cornerRadius: 15)
+                        RoundedRectangle(cornerRadius: 15, style: .continuous)
                             .strokeBorder(Color.highlight, lineWidth: 4)
                     }
                 }

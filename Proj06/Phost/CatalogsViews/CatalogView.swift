@@ -6,36 +6,34 @@
 //
 import SwiftUI
 
-///Struct encarregada da representação vizual do catalogo na Home
+///Struct encarregada da representação vizual do catalogo na Home.
+/// Cartão no estilo da aba "Álbuns" do Fotos: capa quadrada, nome e contagem embaixo.
 struct CatalogView: View{
     let catalogo: CatalogModel
+
     var body: some View{
-        HStack(spacing: 16){
-            // Moldura e capa nas mesmas proporções do design original (140x110 com capa 110x83),
-            // mas medidas pela largura da lista em vez de pontos fixos.
-            RoundedRectangle(cornerRadius: 20)
-                .foregroundStyle(Color.complementar)
-                .aspectRatio(140.0 / 110.0, contentMode: .fit)
+        VStack(alignment: .leading, spacing: 6){
+            // `Color.clear` com proporção 1:1 define o quadrado; a capa preenche e é recortada.
+            Color.clear
+                .aspectRatio(1, contentMode: .fit)
                 .overlay{
-                    GeometryReader{ frame in
-                        CoverView(cover: catalogo.cover)
-                            .frame(width: frame.size.width * 110 / 140,
-                                   height: frame.size.height * 83 / 110)
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    }
+                    CoverView(cover: catalogo.cover)
                 }
-                // ~36% da largura da lista; o teto evita capas gigantes em paisagem ou iPad.
-                .containerRelativeFrame(.horizontal){ width, _ in min(width * 0.36, 160) }
-            Text(catalogo.title)
-                .font(.system(size: 24))
-                .fontWeight(.semibold)
-                .lineLimit(2)
-                .minimumScaleFactor(0.7)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            VStack(alignment: .leading, spacing: 2){
+                Text(catalogo.title)
+                    .font(.headline)
+                    .foregroundStyle(.primary)
+                    .lineLimit(2)
+                Text("\(catalogo.photos.count) photos")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
         }
-        // O VoiceOver lê a linha inteira como um item só: "Viagem, 12 photos".
+        // O VoiceOver lê o cartão inteiro como um item só: "Viagem, 12 photos".
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(catalogo.title)
         .accessibilityValue("\(catalogo.photos.count) photos")
+        .accessibilityAddTraits(.isButton)
     }
 }

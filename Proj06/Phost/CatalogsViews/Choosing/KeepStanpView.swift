@@ -32,14 +32,18 @@ struct KeepStanpView: View{
         .padding(40 * scale)
     }
 
-    private func stamp(_ text: String, color: Color) -> some View{
+    /// O carimbo faz parte do desenho da carta: escala com ela, não com o Dynamic Type.
+    /// A borda abraça o texto, então palavras de tamanhos diferentes (inglês/português) cabem.
+    private func stamp(_ text: LocalizedStringKey, color: Color) -> some View{
         Text(text)
             .font(.system(size: 28 * scale, weight: .heavy))
             .foregroundStyle(color)
+            .fixedSize()
+            .padding(.horizontal, 10 * scale)
+            .padding(.vertical, 4 * scale)
             .overlay {
-                RoundedRectangle(cornerRadius: 4 * scale)
+                RoundedRectangle(cornerRadius: 4 * scale, style: .continuous)
                     .stroke(color, lineWidth: 5 * scale)
-                    .frame(width: 100 * scale, height: 48 * scale)
             }
     }
 }
