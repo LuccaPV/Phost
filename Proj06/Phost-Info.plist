@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<!--
+  Só o que não dá para pôr nas Build Settings. O resto do Info.plist continua gerado pelo Xcode
+  (GENERATE_INFOPLIST_FILE) e é juntado com este arquivo.
+  Fica fora da pasta Phost/ para não entrar no app como recurso.
+-->
+<dict>
+	<!-- Tipo interno usado para arrastar fotos de um catálogo para outro (PhotoTransfer.type). -->
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>br.com.phost.photo-ids</string>
+			<key>UTTypeDescription</key>
+			<string>Phost photos</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

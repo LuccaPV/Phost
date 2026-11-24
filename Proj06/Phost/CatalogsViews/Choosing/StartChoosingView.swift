@@ -16,27 +16,32 @@ struct StartChoosing: View{
     let travel: CGFloat
     /// Quando deixa de ser `nil`, a carta sai sozinha para esse lado (usado pelos botões keep/nope).
     var buttonSwipe: Bool? = nil
+    /// Avisa quando o dedo encosta/solta da carta (usado para esconder as escolhidas do canto).
+    var onTouchChanged: (Bool) -> Void = { _ in }
     /// Chamado depois que a carta sai da tela. `true` = keep.
     let onSwipe: (_ keep: Bool) -> Void
 
     @State private var xOffSet: CGFloat = 0
     @State private var degrees: Double = 0
+    @State private var isTouching = false
 
     /// Arrastar além de 40% da largura da carta conta como decisão.
     private var cutoff: CGFloat { cardSize.width * 0.4 }
 
     var body: some View{
         ZStack(alignment: .top){
-            AssetImage(assetID: photo.assetID, pointSize: cardSize)
+            AssetImage(assetID: photo.assetID, pointSize: cardSize, mode: .fitOverBlur)
             KeepStanpView(xOffSet: xOffSet, cutoff: cutoff, cardWidth: cardSize.width)
                 .accessibilityHidden(true)
         }
         .frame(width: cardSize.width, height: cardSize.height)
-        .clipShape(RoundedRectangle(cornerRadius: cardSize.width * 0.03))
+        .clipShape(RoundedRectangle(cornerRadius: cardSize.width * 0.04, style: .continuous))
+        .shadow(color: .black.opacity(0.18), radius: 12, y: 6)
         .offset(x: xOffSet)
         .rotationEffect(.degrees(degrees))
         .gesture(
-            DragGesture()
+            // Distância mínima 0: o toque já conta, então segurar a carta parada também é detectado.
+            DragGesture(minimumDistance: 0)
                 .onChanged(onDragChanged)
                 .onEnded(onDragEnded)
         )
@@ -74,11 +79,14 @@ extension StartChoosing {
 extension StartChoosing {
     ///Altera gradativamente a posição e angulação do card conforme ele se move dando o efeito desejado
     func onDragChanged(_ value: _ChangedGesture<DragGesture>.Value){
+        if !isTouching { isTouching = true; onTouchChanged(true) }
         xOffSet = value.translation.width
         degrees = tilt(for: value.translation.width)
     }
     ///Função que valida quando o card sairá da tela, e quando ocorrer como o app reagirá
     func onDragEnded(_ value: _ChangedGesture<DragGesture>.Value){
+        isTouching = false
+        onTouchChanged(false)
         let width = value.translation.width
 
         if abs(width) <= cutoff{

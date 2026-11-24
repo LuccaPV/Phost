@@ -19,8 +19,8 @@ enum Reminder {
     /// Agenda o lembrete para daqui a 3 dias. Agendar de novo substitui o anterior (mesmo id).
     static func schedule() {
         let content = UNMutableNotificationContent()
-        content.title = "Venha continuar seu projeto 😃"
-        content.body = "Faz mais de 3 dias que você tem projetos não visitados"
+        content.title = String(localized: "Come back to your project 😃")
+        content.body = String(localized: "It's been more than 3 days since you last visited your projects")
         content.sound = .default
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false)
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))

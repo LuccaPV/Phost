@@ -30,4 +30,30 @@ final class CatalogModel {
     var sortedPhotos: [Photo] {
         photos.sorted { $0.addedAt < $1.addedAt }
     }
+
+    /// Ordem do grid: as fotos escolhidas (✓) primeiro, depois o resto, cada grupo na ordem em que entrou.
+    var photosKeptFirst: [Photo] {
+        let sorted = sortedPhotos
+        return sorted.filter { $0.isKept == true } + sorted.filter { $0.isKept != true }
+    }
+
+    /// Ainda há fotos sem ✓ nem ✗ (por exemplo, fotos adicionadas depois da última escolha).
+    var hasUndecided: Bool {
+        photos.contains { $0.isKept == nil }
+    }
+
+    /// Fotos que ainda podem acabar escolhidas: as sem decisão e as mantidas (as descartadas saíram do jogo).
+    var photosInPlay: Int {
+        photos.filter { $0.isKept != false }.count
+    }
+
+    /// Alguma foto já tem ✓ ou ✗.
+    var hasChoices: Bool {
+        photos.contains { $0.isKept != nil }
+    }
+
+    /// Tira todos os ✓ e ✗: a próxima escolha começa da primeira leva, com todas as fotos.
+    func resetChoices() {
+        for photo in photos { photo.isKept = nil }
+    }
 }

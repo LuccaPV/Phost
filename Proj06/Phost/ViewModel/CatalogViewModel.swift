@@ -51,7 +51,7 @@ final class CatalogViewModel: ObservableObject {
                 }
             } catch {
                 print("Erro ao carregar a capa: \(error.localizedDescription)")
-                coverError = "Não foi possível usar esse arquivo como capa."
+                coverError = String(localized: "Couldn't use this file as a cover.")
             }
         }
     }

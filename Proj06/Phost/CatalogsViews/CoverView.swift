@@ -21,13 +21,13 @@ struct CoverView: View {
             if let preset = CoverPreset.find(id) {
                 ShaderCover(preset: preset)
             } else {
-                Rectangle().foregroundStyle(.complementar)
+                Rectangle().fill(.fill.tertiary)
             }
         case .video(let url, let poster):
             LoopingVideo(url: url, poster: poster)
                 .id(url) // vídeo novo = player novo
         case nil:
-            Rectangle().foregroundStyle(.complementar)
+            Rectangle().fill(.fill.tertiary)
         }
     }
 }
@@ -46,7 +46,7 @@ struct LoopingVideo: View {
                     .resizable()
                     .scaledToFill()
             } else {
-                Rectangle().foregroundStyle(.complementar)
+                Rectangle().fill(.fill.tertiary)
             }
             if !reduceMotion {
                 PlayerLayerView(url: url)

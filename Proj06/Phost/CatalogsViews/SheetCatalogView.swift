@@ -32,54 +32,50 @@ struct SheetCatalogView: View{
     private var isCompactHeight: Bool { verticalSizeClass == .compact }
 
     var body: some View {
-        // Uma lista só: em telas baixas (iPhone SE, paisagem) tudo rola junto, nada fica cortado.
-        List{
-            Section{
-                coverSection
+        // Form padrão do sistema: seções com cabeçalho nativo e tudo rolando junto em telas baixas.
+        Form{
+            Section("Cover"){
+                coverPicker
                     .frame(maxWidth: .infinity)
+                    .listRowInsets(EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16))
             }
-            Section(header: Text("Presets")
-                .headerProminence(.increased)
-                .font(.system(size: 24))
-                .fontWeight(.semibold)){
-                    ScrollView(.horizontal , showsIndicators: false){
-                        HStack(spacing: 14){
-                            ForEach(CoverPreset.all){ preset in
-                                PresetsView(preset: preset,
-                                            isSelected: catalogViewModel.cover == .preset(preset.id)){
-                                    catalogViewModel.choosePreset(preset)
-                                }
-                                // 2 de cada 5 "colunas": ~2,5 presets visíveis em qualquer iPhone em pé.
-                                // Deitado (altura compacta), ~4,5, para não virarem blocos enormes.
-                                .containerRelativeFrame(.horizontal, count: isCompactHeight ? 9 : 5,
-                                                        span: 2, spacing: 14)
+            Section("Presets"){
+                ScrollView(.horizontal , showsIndicators: false){
+                    HStack(spacing: 14){
+                        ForEach(CoverPreset.all){ preset in
+                            PresetsView(preset: preset,
+                                        isSelected: catalogViewModel.cover == .preset(preset.id)){
+                                catalogViewModel.choosePreset(preset)
                             }
+                            // 2 de cada 5 "colunas": ~2,5 presets visíveis em qualquer iPhone em pé.
+                            // Deitado (altura compacta), ~4,5, para não virarem blocos enormes.
+                            .containerRelativeFrame(.horizontal, count: isCompactHeight ? 9 : 5,
+                                                    span: 2, spacing: 14)
                         }
                     }
                 }
-            Section(header: Text("Catalog title")
-                .headerProminence(.increased)
-                .font(.system(size: 24))
-                .fontWeight(.semibold)){
-                    TextField("Write something (\(limitTxt) max)", text: $catalogViewModel.catalogTitle)
-                        .accessibilityLabel("Catalog title")
-                        .onChange(of: catalogViewModel.catalogTitle, {
-                            catalogViewModel.catalogTitle = String(catalogViewModel.catalogTitle.prefix(limitTxt))
-                        })
-                }
+            }
+            Section("Catalog title"){
+                TextField("Write something (\(limitTxt) max)", text: $catalogViewModel.catalogTitle)
+                    .accessibilityLabel("Catalog title")
+                    .onChange(of: catalogViewModel.catalogTitle, {
+                        catalogViewModel.catalogTitle = String(catalogViewModel.catalogTitle.prefix(limitTxt))
+                    })
+            }
         }
-        .navigationTitle(isEditing ? "Edit Catalog" : "Create Your Catalog")
+        .navigationTitle(isEditing ? Text("Edit Catalog") : Text("Create Your Catalog"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(content: {
             ToolbarItem(placement: .cancellationAction){
                 Button("Cancel"){ dismiss() }
+                    .tint(.accentColor)
             }
             ToolbarItem(placement: .confirmationAction){
+                // `.confirmationAction` já deixa o botão em negrito e na cor de destaque.
                 Button(action: save){
-                    Text(isEditing ? "Save" : "Create")
-                        .foregroundStyle(Color.highlight)
-                        .fontWeight(.bold)
+                    isEditing ? Text("Save") : Text("Create")
                 }
+                .tint(.accentColor)
             }
         })
         .alert(alertMessage, isPresented: $showingAlert){
@@ -93,62 +89,41 @@ struct SheetCatalogView: View{
         }
     }
 
-    /// Título, caixa da capa e prévia do nome. A caixa mantém a proporção 234:186
-    /// do design original e ocupa ~62% da largura disponível.
-    private var coverSection: some View{
-        VStack(spacing: 8){
-            Text("Choose your bundle")
-                .font(.system(size : 20))
-                .fontWeight(.medium)
-                .accessibilityAddTraits(.isHeader)
-            RoundedRectangle(cornerRadius: 15)
-                .foregroundStyle(.complementar)
-                .aspectRatio(234.0 / 186.0, contentMode: .fit)
+    /// Capa num cartão simples 4:3 (~62% da largura em pé). Sem capa, mostra um convite
+    /// para escolher foto ou vídeo; tocar abre a galeria nos dois casos.
+    private var coverPicker: some View{
+        PhotosPicker(selection: $catalogViewModel.selectedPickerImage,
+                     matching: .any(of: [.images, .videos])){
+            Color.clear
+                .aspectRatio(4.0 / 3.0, contentMode: .fit)
+                .overlay{
+                    if catalogViewModel.cover != nil{
+                        CoverView(cover: catalogViewModel.cover)
+                    } else {
+                        VStack(spacing: 8){
+                            Image(systemName: "photo.badge.plus")
+                                .font(.largeTitle)
+                            Text("Choose a photo or video")
+                                .font(.subheadline)
+                                .multilineTextAlignment(.center)
+                        }
+                        .foregroundStyle(.tint)
+                        .padding()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(.fill.tertiary)
+                    }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .containerRelativeFrame(.horizontal){ width, _ in
                     isCompactHeight ? min(width * 0.35, 220) : min(width * 0.62, 320)
                 }
-                .overlay{
-                    GeometryReader{ box in
-                        coverPicker(box: box.size)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    }
-                }
-            Text(catalogViewModel.catalogTitle)
-                .font(.system(size : 32))
-                .fontWeight(.semibold)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                // Repete o campo de título; não precisa ser lido duas vezes.
-                .accessibilityHidden(true)
         }
-    }
-
-    private func coverPicker(box: CGSize) -> some View{
-        PhotosPicker(selection: $catalogViewModel.selectedPickerImage,
-                     matching: .any(of: [.images, .videos])){
-            if catalogViewModel.cover != nil{
-                CoverView(cover: catalogViewModel.cover)
-                    .frame(width: box.width * 180 / 234, height: box.height * 150 / 186)
-                    .clipShape(RoundedRectangle(cornerRadius: 6))
-            } else {
-                VStack(spacing: box.height * 0.04){
-                    Image(systemName: "square.and.arrow.down")
-                        .font(.system(size: box.height * 0.45))
-                        .foregroundStyle(Color.primary)
-                    Text("select a photo or video from your iPhone")
-                        .italic()
-                        .font(.system(size: max(11, box.width * 0.056)))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .frame(maxWidth: box.width * 0.9)
-                }
-            }
-        }
+        .buttonStyle(.plain)
         .overlay{
             if catalogViewModel.isLoadingCover {
                 ProgressView()
                     .padding()
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
         }
         .disabled(catalogViewModel.isLoadingCover)
@@ -159,22 +134,22 @@ struct SheetCatalogView: View{
 
     private var coverDescription: String {
         switch catalogViewModel.cover {
-        case .image: "Photo"
-        case .video: "Video, plays in a loop"
-        case .preset(let id): "\(CoverPreset.find(id)?.name ?? "Animated") design"
-        case nil: "None"
+        case .image: String(localized: "Photo")
+        case .video: String(localized: "Video, plays in a loop")
+        case .preset(let id): String(localized: "\(CoverPreset.find(id)?.name ?? String(localized: "Animated")) design")
+        case nil: String(localized: "None")
         }
     }
 
     private func save(){
         let title = catalogViewModel.catalogTitle.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let cover = catalogViewModel.cover else{
-            alertMessage = "Escolha uma capa para seu catalogo!"
+            alertMessage = String(localized: "Choose a cover for your catalog!")
             showingAlert = true
             return
         }
         guard !title.isEmpty else{
-            alertMessage = "Dê um nome para seu catalogo!"
+            alertMessage = String(localized: "Give your catalog a name!")
             showingAlert = true
             return
         }
@@ -193,7 +168,7 @@ struct SheetCatalogView: View{
             dismiss()
         } catch{
             print("Erro ao salvar o catálogo: \(error.localizedDescription)")
-            alertMessage = "Não foi possível salvar o catálogo."
+            alertMessage = String(localized: "Couldn't save the catalog.")
             showingAlert = true
         }
     }
