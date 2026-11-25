@@ -53,15 +53,24 @@ struct PhotoTile: View {
     let photo: Photo
     var isPick = false
     var cornerRadius: CGFloat = 12
+    /// Formato do cartão. `nil`: ocupa o espaço que receber (quem usa define o tamanho com `.frame`).
+    var aspect: CGFloat? = 3.0 / 4.0
 
     var body: some View {
-        Color.clear
-            .aspectRatio(3.0 / 4.0, contentMode: .fit)
+        shape
             .overlay{
-                AssetImage(assetID: photo.assetID, pointSize: CGSize(width: 300, height: 400), mode: .fitOverBlur)
+                AssetImage(assetID: photo.assetID, pointSize: CGSize(width: 600, height: 800), mode: .fitOverBlur)
             }
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .modifier(OptionalPickBorder(assetID: photo.assetID, isOn: isPick, cornerRadius: cornerRadius))
+    }
+
+    @ViewBuilder private var shape: some View {
+        if let aspect {
+            Color.clear.aspectRatio(aspect, contentMode: .fit)
+        } else {
+            Color.clear
+        }
     }
 }
 

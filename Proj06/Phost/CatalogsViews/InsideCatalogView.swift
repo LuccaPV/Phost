@@ -210,9 +210,11 @@ struct InsideCatalogView: View{
         NavigationLink{
             ChoosingView(catalogo: catalogo)
         } label:{
-            // Escolha já feita: o botão leva direto ao resultado em vez de perguntar a quantidade de novo.
+            // Escolha começada: retoma de onde parou. Terminada: leva direto ao resultado.
             Group{
-                if catalogo.hasUndecided {
+                if catalogo.isChoiceInProgress {
+                    Text("Continue choosing")
+                } else if catalogo.hasUndecided {
                     Text("Start Choosing")
                 } else {
                     Text("View previous selection")
@@ -225,7 +227,7 @@ struct InsideCatalogView: View{
         .buttonBorderShape(.capsule)
         .controlSize(.large)
         .tint(.highlight)
-        .accessibilityHint(catalogo.hasUndecided
+        .accessibilityHint(catalogo.hasUndecided || catalogo.isChoiceInProgress
             ? Text("Go through the photos one by one and choose which ones to keep")
             : Text("Shows the photos you chose"))
         .padding(.horizontal)

@@ -18,6 +18,9 @@ struct StartChoosing: View{
     var buttonSwipe: Bool? = nil
     /// Avisa quando o dedo encosta/solta da carta (usado para esconder as escolhidas do canto).
     var onTouchChanged: (Bool) -> Void = { _ in }
+    /// Chamado assim que a decisão é tomada (dedo solto ou botão), antes da carta sair da tela:
+    /// o progresso e a vibração respondem na hora. `true` = keep.
+    var onDecide: (_ keep: Bool) -> Void = { _ in }
     /// Chamado depois que a carta sai da tela. `true` = keep.
     let onSwipe: (_ keep: Bool) -> Void
 
@@ -65,12 +68,17 @@ extension StartChoosing {
             degrees = 0
         }
     }
-    ///Tira o card da tela pela direita (keep) ou esquerda (nope) e avisa quem chamou quando a animação acabar.
+    ///Tira o card da tela pela direita (keep) ou esquerda (nope) e avisa quem chamou assim que ele sai da tela.
     func swipe(keep: Bool){
-        withAnimation(.snappy){
+        onDecide(keep)
+        withAnimation(.snappy(duration: 0.35)){
             xOffSet = keep ? travel : -travel
             degrees = keep ? 12 : -12
-        } completion: {
+        }
+        // Não espera a mola terminar de assentar: em ~0,2 s a carta já está fora da tela, e esperar o fim
+        // da animação deixava a tela vazia por meio segundo antes da próxima etapa (comparação, resumo).
+        Task{ @MainActor in
+            try? await Task.sleep(for: .milliseconds(220))
             onSwipe(keep)
         }
     }

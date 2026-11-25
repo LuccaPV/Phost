@@ -17,6 +17,11 @@ final class CatalogModel {
     var coverPresetID: String? = nil
     /// Nome do clipe de 3 s da capa em vídeo, dentro de `CoverStorage.folder`.
     var coverVideoFile: String? = nil
+    /// Quantas fotos o usuário pediu na escolha em andamento. `nil` enquanto a pergunta ainda não
+    /// foi respondida (antes ou durante a primeira passada, ou parado na tela da pergunta).
+    var choiceTarget: Int? = nil
+    /// A escolha chegou ao resultado. Enquanto for `false`, sair e voltar retoma de onde parou.
+    var isChoiceFinished: Bool = false
     /// As fotos do catálogo. Guardam só a referência para a galeria, não a imagem.
     @Relationship(deleteRule: .cascade, inverse: \Photo.catalog)
     var photos: [Photo] = []
@@ -52,8 +57,15 @@ final class CatalogModel {
         photos.contains { $0.isKept != nil }
     }
 
+    /// Há uma escolha começada e ainda não terminada.
+    var isChoiceInProgress: Bool {
+        hasChoices && !(isChoiceFinished && !hasUndecided)
+    }
+
     /// Tira todos os ✓ e ✗: a próxima escolha começa da primeira leva, com todas as fotos.
     func resetChoices() {
         for photo in photos { photo.isKept = nil }
+        choiceTarget = nil
+        isChoiceFinished = false
     }
 }

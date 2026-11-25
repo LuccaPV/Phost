@@ -3,8 +3,9 @@
 //  Phost
 //
 //  Fluxo de escolha:
-//  1. O usuário diz quantas fotos quer no final.
-//  2. Primeira passada: swipe livre por todas as fotos ainda não decididas.
+//  1. Primeira passada: swipe livre por todas as fotos ainda não decididas (começa direto, sem perguntas).
+//  2. O usuário diz quantas fotos quer no final, já sabendo quantas manteve
+//     (com 0 ou 1 mantida não há o que perguntar: vai direto ao resumo).
 //  3. Segunda passada (só se sobrarem mais mantidas do que o número pedido): passa pelas mantidas;
 //     cada "manter" ocupa uma vaga no canto; com as vagas cheias, abre a comparação.
 //  4. Resumo com as escolhidas.
@@ -19,6 +20,7 @@ struct ChoosingView: View{
     let catalogo: CatalogModel
 
     private enum Phase: Equatable {
+        /// Quantas fotos ficam no final. Aparece depois da primeira passada.
         case setup
         case firstPass
         case secondPass
@@ -47,16 +49,34 @@ struct ChoosingView: View{
     /// Liga as miniaturas das escolhidas (canto, comparação e resumo) para elas voarem de uma tela para a outra.
     @Namespace private var picksNamespace
 
-    private var position: Int { total - queue.count }
+    /// Fotos já decididas na passada atual. Conta no momento da decisão, sem esperar a carta sair
+    /// da tela (antes, a barra e o número só mudavam no fim da animação, meio segundo depois).
+    @State private var decided = 0
+
+    private var position: Int { min(decided, total) }
 
     init(catalogo: CatalogModel) {
         self.catalogo = catalogo
-        // Escolha já feita (nenhuma foto sem decisão): não há o que perguntar, abre direto no resultado.
-        if !catalogo.hasUndecided {
+        if catalogo.hasUndecided {
+            // Começa direto na primeira passada; a quantidade é perguntada depois dela.
+            let undecided = catalogo.sortedPhotos.filter { $0.isKept == nil }
+            _phase = State(initialValue: .firstPass)
+            _queue = State(initialValue: undecided)
+            _total = State(initialValue: undecided.count)
+        } else if catalogo.isChoiceFinished {
+            // Escolha terminada: abre direto no resultado.
             let kept = catalogo.sortedPhotos.filter { $0.isKept == true }
             _phase = State(initialValue: .done)
             _picks = State(initialValue: kept)
             _target = State(initialValue: max(kept.count, 1))
+        } else if let savedTarget = catalogo.choiceTarget {
+            // Saiu no meio da segunda passada: ela recomeça ao abrir (no `onAppear`), com a mesma
+            // quantidade, entre as mantidas que sobraram (as descartadas nela já ficaram com ✗).
+            _target = State(initialValue: savedTarget)
+            _phase = State(initialValue: .secondPass)
+        } else {
+            // Saiu na tela da pergunta (primeira passada feita, quantidade ainda não escolhida): volta para ela.
+            _phase = State(initialValue: .setup)
         }
     }
 
@@ -64,7 +84,16 @@ struct ChoosingView: View{
         Group{
             switch phase {
             case .setup:
-                ChoiceCountPicker(catalogo: catalogo, onStart: start)
+                ChoiceCountPicker(catalogo: catalogo){ target in
+                    self.target = target
+                    catalogo.choiceTarget = target
+                    save()
+                    startSecondPass()
+                }
+                // Volta para a pergunta depois de sair: se só uma foto foi mantida, não há o que perguntar.
+                .onAppear{
+                    if catalogo.sortedPhotos.filter({ $0.isKept == true }).count <= 1 { askHowMany() }
+                }
             case .firstPass, .secondPass:
                 swipeScreen
             case .comparing(let candidate):
@@ -77,6 +106,10 @@ struct ChoosingView: View{
             }
         }
         .animation(.snappy, value: phase)
+        // Retomando a segunda passada: monta a fila (ou vai direto ao resultado, se não sobrou o que escolher).
+        .onAppear{
+            if phase == .secondPass && queue.isEmpty && picks.isEmpty { startSecondPass() }
+        }
         .navigationTitle(catalogo.title)
         .navigationBarTitleDisplayMode(.inline)
         .sensoryFeedback(.impact(weight: .medium), trigger: keepCount)
@@ -176,7 +209,11 @@ struct ChoosingView: View{
                              cardSize: layout.card,
                              travel: containerWidth + layout.card.width,
                              buttonSwipe: isTop ? buttonSwipe : nil,
-                             onTouchChanged: { isTouchingCard = $0 }){ keep in
+                             onTouchChanged: { isTouchingCard = $0 },
+                             onDecide: { keep in
+                                 if keep { keepCount += 1 } else { nopeCount += 1 }
+                                 decided += 1
+                             }){ keep in
             buttonSwipe = nil
             decide(photo, keep: keep)
         }
@@ -191,17 +228,32 @@ struct ChoosingView: View{
         .accessibilityHidden(!isTop)
     }
 
-    /// Barra de progresso + "X de 20", como no desenho.
+    /// Barra de progresso + "X de 20", como no desenho. A barra cresce com uma mola e o número rola,
+    /// os dois no mesmo instante em que a foto é decidida.
     private var progress: some View{
-        VStack(spacing: 6){
-            ProgressView(value: Double(position), total: Double(max(total, 1)))
-                .tint(.highlight)
+        let fraction = total > 0 ? CGFloat(position) / CGFloat(total) : 0
+        return VStack(spacing: 6){
+            Capsule()
+                .fill(.fill.tertiary)
+                .frame(height: 6)
+                .overlay(alignment: .leading){
+                    GeometryReader{ bar in
+                        Capsule()
+                            .fill(Color.highlight)
+                            .frame(width: max(bar.size.width * fraction, fraction > 0 ? 6 : 0))
+                    }
+                }
+                .clipShape(Capsule())
             Text("\(position) of \(total)")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
+                .contentTransition(.numericText(value: Double(position)))
         }
-        .accessibilityElement(children: .combine)
+        .animation(.spring(response: 0.4, dampingFraction: 0.75), value: position)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Progress")
+        .accessibilityValue("\(position) of \(total)")
     }
 
     private func decisionButton(keep: Bool, size: CGFloat) -> some View{
@@ -230,20 +282,19 @@ struct ChoosingView: View{
                             .font(.system(size: 44))
                             .foregroundStyle(.tint)
                             .accessibilityHidden(true)
-                        Text("All done!")
-                            .font(.title2)
-                            .fontWeight(.bold)
-                        // Singular/plural segue o número que o usuário pediu, não quantas sobraram.
+                        // O título é o próprio resultado, no singular ou plural conforme as fotos escolhidas.
                         Group{
                             if picks.isEmpty {
                                 Text("No photos chosen")
-                            } else if target > 1 {
+                            } else if picks.count > 1 {
                                 Text("Chosen photos")
                             } else {
                                 Text("Chosen photo")
                             }
                         }
-                        .foregroundStyle(.secondary)
+                        .font(.title2)
+                        .fontWeight(.bold)
+                        .accessibilityAddTraits(.isHeader)
                     }
                     picksShowcase(in: geo.size)
                     Button("Start over", action: startOver)
@@ -299,7 +350,7 @@ struct ChoosingView: View{
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(target > 1 ? "Chosen photos" : "Chosen photo")
+        .accessibilityLabel(picks.count > 1 ? "Chosen photos" : "Chosen photo")
         .accessibilityValue("\(picks.count) photos")
     }
 }
@@ -308,16 +359,32 @@ struct ChoosingView: View{
 
 private extension ChoosingView{
     /// Primeira passada: todas as fotos que ainda não têm decisão.
-    func start(target: Int){
-        self.target = target
+    func startFirstPass(){
         round += 1
         queue = catalogo.sortedPhotos.filter { $0.isKept == nil }
         total = queue.count
+        decided = 0
         if queue.isEmpty {
-            startSecondPass()
+            askHowMany()
         } else {
             phase = .firstPass
         }
+    }
+
+    /// Fim da primeira passada: pergunta quantas fotos ficam no final. Com 0 ou 1 mantida
+    /// não há escolha a fazer, então vai direto ao resumo.
+    func askHowMany(){
+        catalogo.choiceTarget = nil
+        catalogo.isChoiceFinished = false
+        save()
+        let kept = catalogo.sortedPhotos.filter { $0.isKept == true }
+        guard kept.count > 1 else {
+            target = 1
+            picks = kept
+            finish()
+            return
+        }
+        phase = .setup
     }
 
     /// Segunda passada: só as mantidas, e só se forem mais do que o número pedido.
@@ -332,17 +399,18 @@ private extension ChoosingView{
         round += 1
         queue = kept
         total = kept.count
+        decided = 0
         phase = .secondPass
     }
 
+    /// Chamado quando a carta termina de sair da tela (o progresso já andou no `onDecide`).
     func decide(_ photo: Photo, keep: Bool){
-        if keep { keepCount += 1 } else { nopeCount += 1 }
         queue.removeAll { $0 == photo }
         switch phase {
         case .firstPass:
             photo.isKept = keep
             save()
-            if queue.isEmpty { startSecondPass() }
+            if queue.isEmpty { askHowMany() }
         case .secondPass:
             if !keep {
                 photo.isKept = false
@@ -375,6 +443,7 @@ private extension ChoosingView{
 
     func finish(){
         for pick in picks { pick.isKept = true }
+        catalogo.isChoiceFinished = true
         save()
         // Com animação explícita, as miniaturas do canto/comparação voam até o lugar delas no resumo.
         withAnimation(.smooth(duration: 0.55)){
@@ -382,12 +451,12 @@ private extension ChoosingView{
         }
     }
 
-    /// Apaga as decisões e volta para a pergunta inicial.
+    /// Apaga as decisões e volta para o começo da primeira passada.
     func startOver(){
-        for photo in catalogo.photos { photo.isKept = nil }
+        catalogo.resetChoices()
         save()
         picks = []
-        phase = .setup
+        startFirstPass()
     }
 
     func save(){
