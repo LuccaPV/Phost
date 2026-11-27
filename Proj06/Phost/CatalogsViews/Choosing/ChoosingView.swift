@@ -536,19 +536,6 @@ struct ChoosingView: View{
             ScrollView{
                 VStack(spacing: 20){
                     VStack(spacing: 8){
-                        // Brilhos que "estouram" um a um quando o resumo chega: comemora sem repetir
-                        // o ✓ dos botões de decisão.
-                        Image(systemName: "sparkles")
-                            .font(.system(size: 44, weight: .semibold))
-                            .foregroundStyle(.tint)
-                            .symbolEffect(.bounce.up.byLayer, value: celebrate)
-                            .accessibilityHidden(true)
-                            .task{
-                                // Espera as miniaturas terminarem de voar até o lugar delas.
-                                guard (try? await Task.sleep(for: .milliseconds(400))) != nil else { return }
-                                celebrate += 1
-                            }
-                        // O título é o próprio resultado, no singular ou plural conforme as fotos escolhidas.
                         Group{
                             if picks.isEmpty {
                                 Text("No photos chosen")
@@ -557,6 +544,11 @@ struct ChoosingView: View{
                             } else {
                                 Text("Chosen photo")
                             }
+                        }
+                        .task{
+                            // Espera as miniaturas terminarem de voar até o lugar delas.
+                            guard (try? await Task.sleep(for: .milliseconds(400))) != nil else { return }
+                            celebrate += 1
                         }
                         .font(.title2)
                         .fontWeight(.bold)
