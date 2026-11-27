@@ -59,8 +59,9 @@ enum CoverStorage {
         try track.insertTimeRange(range, of: videoTrack, at: .zero)
         track.preferredTransform = try await videoTrack.load(.preferredTransform)
 
-        // A capa aparece no máximo com ~180 pt de largura: 640x480 sobra e deixa o arquivo pequeno.
-        guard let session = AVAssetExportSession(asset: composition, presetName: AVAssetExportPreset640x480) else {
+        // A capa aparece com até ~320 pt de largura (960 px a 3x): 720p fica nítido e o clipe
+        // de 3 s continua pequeno. Com 640x480 a capa saía borrada na tela de edição.
+        guard let session = AVAssetExportSession(asset: composition, presetName: AVAssetExportPreset1280x720) else {
             throw ClipError.exportUnavailable
         }
         let clip = URL.temporaryDirectory.appending(path: UUID().uuidString + ".mp4")
@@ -68,9 +69,9 @@ enum CoverStorage {
 
         let generator = AVAssetImageGenerator(asset: AVURLAsset(url: clip))
         generator.appliesPreferredTrackTransform = true
-        generator.maximumSize = CGSize(width: 400, height: 400)
+        generator.maximumSize = CGSize(width: 1200, height: 1200)
         let poster = try? await generator.image(at: .zero).image
-        return (clip, poster.flatMap { UIImage(cgImage: $0).jpegData(compressionQuality: 0.8) })
+        return (clip, poster.flatMap { UIImage(cgImage: $0).jpegData(compressionQuality: 0.85) })
     }
 }
 

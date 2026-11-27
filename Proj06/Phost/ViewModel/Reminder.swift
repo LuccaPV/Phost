@@ -16,11 +16,12 @@ enum Reminder {
         }
     }
 
-    /// Agenda o lembrete para daqui a 3 dias. Agendar de novo substitui o anterior (mesmo id).
-    static func schedule() {
+    /// Agenda o lembrete para daqui a 3 dias, falando do catálogo com mais fotos sem escolher.
+    /// Agendar de novo substitui o anterior (mesmo id).
+    static func schedule(catalogTitle: String, pendingPhotos: Int) {
         let content = UNMutableNotificationContent()
-        content.title = String(localized: "Come back to your project 😃")
-        content.body = String(localized: "It's been more than 3 days since you last visited your projects")
+        content.title = String(localized: "“\(catalogTitle)” is waiting for you")
+        content.body = String(localized: "\(pendingPhotos) photos still to choose")
         content.sound = .default
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false)
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))

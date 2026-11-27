@@ -18,12 +18,37 @@ struct StartChoosing: View{
     var buttonSwipe: Bool? = nil
     /// Avisa quando o dedo encosta/solta da carta (usado para esconder as escolhidas do canto).
     var onTouchChanged: (Bool) -> Void = { _ in }
+    /// Chamado assim que a decisão é tomada (dedo solto ou botão), antes da carta sair da tela:
+    /// o progresso e a vibração respondem na hora. `true` = keep.
+    var onDecide: (_ keep: Bool) -> Void = { _ in }
+    /// Toque duplo na carta (abre a foto em tela cheia para ampliar).
+    var onDoubleTap: () -> Void = {}
     /// Chamado depois que a carta sai da tela. `true` = keep.
     let onSwipe: (_ keep: Bool) -> Void
 
-    @State private var xOffSet: CGFloat = 0
-    @State private var degrees: Double = 0
+    @State private var xOffSet: CGFloat
+    @State private var degrees: Double
     @State private var isTouching = false
+
+    /// - Parameter entrance: carta que volta pelo "Desfazer": nasce fora da tela, do lado por onde saiu
+    ///   (`true` = direita, onde saem as mantidas), e desliza de volta para o centro.
+    init(photo: Photo, cardSize: CGSize, travel: CGFloat, buttonSwipe: Bool? = nil,
+         entrance: Bool? = nil,
+         onTouchChanged: @escaping (Bool) -> Void = { _ in },
+         onDecide: @escaping (_ keep: Bool) -> Void = { _ in },
+         onDoubleTap: @escaping () -> Void = {},
+         onSwipe: @escaping (_ keep: Bool) -> Void) {
+        self.photo = photo
+        self.cardSize = cardSize
+        self.travel = travel
+        self.buttonSwipe = buttonSwipe
+        self.onTouchChanged = onTouchChanged
+        self.onDecide = onDecide
+        self.onDoubleTap = onDoubleTap
+        self.onSwipe = onSwipe
+        _xOffSet = State(initialValue: entrance.map { $0 ? travel : -travel } ?? 0)
+        _degrees = State(initialValue: entrance.map { $0 ? 12 : -12 } ?? 0)
+    }
 
     /// Arrastar além de 40% da largura da carta conta como decisão.
     private var cutoff: CGFloat { cardSize.width * 0.4 }
@@ -45,8 +70,18 @@ struct StartChoosing: View{
                 .onChanged(onDragChanged)
                 .onEnded(onDragEnded)
         )
+        .simultaneousGesture(TapGesture(count: 2).onEnded{ onDoubleTap() })
         .onChange(of: buttonSwipe){ _, keep in
             if let keep { swipe(keep: keep) }
+        }
+        // Voltando pelo "Desfazer": desliza de fora da tela até o centro.
+        .onAppear{
+            if xOffSet != 0 && !isTouching {
+                withAnimation(.spring(response: 0.45, dampingFraction: 0.82)){
+                    xOffSet = 0
+                    degrees = 0
+                }
+            }
         }
     }
 }
@@ -65,12 +100,17 @@ extension StartChoosing {
             degrees = 0
         }
     }
-    ///Tira o card da tela pela direita (keep) ou esquerda (nope) e avisa quem chamou quando a animação acabar.
+    ///Tira o card da tela pela direita (keep) ou esquerda (nope) e avisa quem chamou assim que ele sai da tela.
     func swipe(keep: Bool){
-        withAnimation(.snappy){
+        onDecide(keep)
+        withAnimation(.snappy(duration: 0.35)){
             xOffSet = keep ? travel : -travel
             degrees = keep ? 12 : -12
-        } completion: {
+        }
+        // Não espera a mola terminar de assentar: em ~0,2 s a carta já está fora da tela, e esperar o fim
+        // da animação deixava a tela vazia por meio segundo antes da próxima etapa (comparação, resumo).
+        Task{ @MainActor in
+            try? await Task.sleep(for: .milliseconds(220))
             onSwipe(keep)
         }
     }

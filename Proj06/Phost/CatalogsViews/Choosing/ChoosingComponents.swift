@@ -7,42 +7,30 @@
 
 import SwiftUI
 
-// MARK: - Moldura das fotos escolhidas
+// MARK: - Sombra das fotos escolhidas
 
-/// Moldura das fotos já escolhidas: preta no modo claro, branca no escuro (contrasta com o fundo do app).
-/// Se as bordas da foto forem da mesma cor da moldura (foto branca no escuro / preta no claro),
-/// a moldura vira cinza para não sumir.
-struct PickBorder: ViewModifier {
-    let assetID: String
+/// As fotos escolhidas "flutuam" um pouco acima do resto: uma sombra curta e mais firme rente à foto
+/// e outra larga e suave embaixo. O tamanho acompanha o canto arredondado, que já acompanha o
+/// tamanho da foto (canto pequeno no canto da carta, maior no resumo).
+/// No modo escuro uma sombra preta some contra o fundo preto: lá ela vira um brilho claro e suave em volta.
+struct PickShadow: ViewModifier {
+    /// Desligada, a foto fica sem sombra (as que não são escolhidas).
+    var isOn = true
     var cornerRadius: CGFloat = 12
-    var lineWidth: CGFloat = 3
-
     @Environment(\.colorScheme) private var colorScheme
-    @State private var edgeLuminance: Double?
 
     func body(content: Content) -> some View {
-        content
-            .overlay{
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(color, lineWidth: lineWidth)
-            }
-            .task(id: assetID){
-                edgeLuminance = await PhotoLibrary.edgeLuminance(for: assetID)
-            }
-    }
-
-    private var color: Color {
-        let isDark = colorScheme == .dark
-        guard let luminance = edgeLuminance else { return isDark ? .white : .black }
-        if isDark && luminance > 0.8 { return .gray }   // foto clara: branco sumiria
-        if !isDark && luminance < 0.2 { return .gray }  // foto escura: preto sumiria
-        return isDark ? .white : .black
-    }
-}
-
-extension View {
-    func pickBorder(_ assetID: String, cornerRadius: CGFloat = 12, lineWidth: CGFloat = 3) -> some View {
-        modifier(PickBorder(assetID: assetID, cornerRadius: cornerRadius, lineWidth: lineWidth))
+        if !isOn {
+            content
+        } else if colorScheme == .dark {
+            content
+                .shadow(color: .white.opacity(0.10), radius: cornerRadius * 0.25)
+                .shadow(color: .white.opacity(0.16), radius: cornerRadius * 1.2)
+        } else {
+            content
+                .shadow(color: .black.opacity(0.14), radius: cornerRadius * 0.2, y: cornerRadius * 0.1)
+                .shadow(color: .black.opacity(0.22), radius: cornerRadius * 1.1, y: cornerRadius * 0.6)
+        }
     }
 }
 
@@ -53,27 +41,23 @@ struct PhotoTile: View {
     let photo: Photo
     var isPick = false
     var cornerRadius: CGFloat = 12
+    /// Formato do cartão. `nil`: ocupa o espaço que receber (quem usa define o tamanho com `.frame`).
+    var aspect: CGFloat? = 3.0 / 4.0
 
     var body: some View {
-        Color.clear
-            .aspectRatio(3.0 / 4.0, contentMode: .fit)
+        shape
             .overlay{
-                AssetImage(assetID: photo.assetID, pointSize: CGSize(width: 300, height: 400), mode: .fitOverBlur)
+                AssetImage(assetID: photo.assetID, pointSize: CGSize(width: 600, height: 800), mode: .fitOverBlur)
             }
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-            .modifier(OptionalPickBorder(assetID: photo.assetID, isOn: isPick, cornerRadius: cornerRadius))
+            .modifier(PickShadow(isOn: isPick, cornerRadius: cornerRadius))
     }
-}
 
-private struct OptionalPickBorder: ViewModifier {
-    let assetID: String
-    let isOn: Bool
-    let cornerRadius: CGFloat
-    func body(content: Content) -> some View {
-        if isOn {
-            content.pickBorder(assetID, cornerRadius: cornerRadius)
+    @ViewBuilder private var shape: some View {
+        if let aspect {
+            Color.clear.aspectRatio(aspect, contentMode: .fit)
         } else {
-            content
+            Color.clear
         }
     }
 }
@@ -85,16 +69,16 @@ private struct OptionalPickBorder: ViewModifier {
 struct DecisionButtonStyle: ViewModifier {
     let tint: Color
     func body(content: Content) -> some View {
+        filled(content)
+            .buttonBorderShape(.circle)
+            .tint(tint)
+    }
+
+    @ViewBuilder private func filled(_ content: Content) -> some View {
         if #available(iOS 26, *) {
-            content
-                .buttonStyle(.glassProminent)
-                .buttonBorderShape(.circle)
-                .tint(tint)
+            content.buttonStyle(.glassProminent)
         } else {
-            content
-                .buttonStyle(.borderedProminent)
-                .buttonBorderShape(.circle)
-                .tint(tint)
+            content.buttonStyle(.borderedProminent)
         }
     }
 }

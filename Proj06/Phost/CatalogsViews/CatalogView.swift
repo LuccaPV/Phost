@@ -28,12 +28,37 @@ struct CatalogView: View{
                 Text("\(catalogo.photos.count) photos")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                if let status {
+                    Label{ status.text } icon: { Image(systemName: status.symbol) }
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(status.isFinished ? Color.highlight : .secondary)
+                        .lineLimit(1)
+                }
             }
         }
-        // O VoiceOver lê o cartão inteiro como um item só: "Viagem, 12 photos".
+        // O VoiceOver lê o cartão inteiro como um item só: "Viagem, 12 photos, 3 chosen".
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(catalogo.title)
-        .accessibilityValue("\(catalogo.photos.count) photos")
+        .accessibilityValue(accessibilityValue)
         .accessibilityAddTraits(.isButton)
+    }
+
+    /// Onde a escolha parou: quantas foram escolhidas, quantas faltam ou que ela está no meio.
+    /// Catálogo sem nenhuma decisão não mostra nada.
+    private var status: (text: Text, symbol: String, isFinished: Bool)? {
+        if catalogo.isChoiceFinished && !catalogo.hasUndecided {
+            return (Text("\(catalogo.keptPhotos.count) chosen"), "checkmark.circle.fill", true)
+        }
+        guard catalogo.isChoiceInProgress else { return nil }
+        let left = catalogo.undecidedPhotos.count
+        return (left > 0 ? Text("\(left) left") : Text("In progress"), "circle.dashed", false)
+    }
+
+    private var accessibilityValue: Text {
+        if let status {
+            Text("\(Text("\(catalogo.photos.count) photos")), \(status.text)")
+        } else {
+            Text("\(catalogo.photos.count) photos")
+        }
     }
 }

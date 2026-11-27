@@ -2,7 +2,7 @@
 //  ChoiceCountPicker.swift
 //  Phost
 //
-//  Tela antes do swipe: quantas fotos o usuário quer ter no final.
+//  Tela entre as duas passadas: quantas fotos o usuário quer ter no final, entre as que ele manteve.
 //
 
 import SwiftUI
@@ -13,7 +13,7 @@ struct ChoiceCountPicker: View {
 
     /// Opções prontas. Cada uma precisa de pelo menos uma foto a mais que o número pedido
     /// (escolher 3 entre 3 não é escolher nada); sem isso, a opção fica escura.
-    private static let options = [1, 3, 5]
+    static let options = [1, 3, 5]
     /// Quanto tempo o aviso fica na tela. Enquanto ele aparece, novos toques são ignorados
     /// (é o "cooldown"), para os avisos não se acumularem.
     private static let warningDuration: Duration = .seconds(2)
@@ -24,8 +24,8 @@ struct ChoiceCountPicker: View {
     /// Sobe a cada aviso mostrado: dispara a vibração e o tempo até o aviso sumir.
     @State private var warningCount = 0
 
-    /// Fotos que ainda podem acabar escolhidas (sem decisão + mantidas). Escolher N só faz sentido
-    /// se houver mais que N em jogo; senão o app iria direto para o resultado, sem nada para escolher.
+    /// Fotos que ainda podem acabar escolhidas (as mantidas na primeira passada). Escolher N só faz sentido
+    /// se houver mais que N; senão o app iria direto para o resultado, sem nada para escolher.
     private var photoCount: Int { catalogo.photosInPlay }
 
     private func isAvailable(_ count: Int) -> Bool { count < photoCount }
@@ -67,7 +67,7 @@ struct ChoiceCountPicker: View {
             Button{
                 onStart(target)
             } label:{
-                Text("Start Choosing")
+                Text("Continue")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
             }
@@ -83,14 +83,14 @@ struct ChoiceCountPicker: View {
         }
     }
 
-    /// Faixa com as fotos do catálogo em destaque: cartões 3:4 grandes, com sombra.
+    /// Faixa com as fotos mantidas em destaque: cartões 3:4 grandes, com sombra.
     /// Poucas fotos ficam centralizadas; muitas rolam de lado, de borda a borda da tela.
     private var photoStrip: some View{
         let tile = CGSize(width: 112, height: 150)
         return GeometryReader{ geo in
             ScrollView(.horizontal, showsIndicators: false){
                 HStack(spacing: 10){
-                    ForEach(catalogo.photosKeptFirst.prefix(30)){ photo in
+                    ForEach(catalogo.keptPhotos.prefix(30)){ photo in
                         AssetImage(assetID: photo.assetID, pointSize: tile, mode: .fitOverBlur)
                             .frame(width: tile.width, height: tile.height)
                             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))

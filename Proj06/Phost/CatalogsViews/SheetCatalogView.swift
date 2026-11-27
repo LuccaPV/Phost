@@ -17,11 +17,15 @@ struct SheetCatalogView: View{
     @State private var alertMessage: String = ""
     /// `nil` = criando um catálogo novo.
     private let catalogToEdit: CatalogModel?
+    /// Catálogo criado agora (a Home abre ele quando a sheet fecha).
+    private let onCreate: (CatalogModel) -> Void
+    @FocusState private var isTitleFocused: Bool
 
     let limitTxt: Int = 20
 
-    init(editing catalog: CatalogModel? = nil) {
+    init(editing catalog: CatalogModel? = nil, onCreate: @escaping (CatalogModel) -> Void = { _ in }) {
         catalogToEdit = catalog
+        self.onCreate = onCreate
         _catalogViewModel = StateObject(wrappedValue: CatalogViewModel(catalog: catalog))
     }
 
@@ -33,35 +37,60 @@ struct SheetCatalogView: View{
 
     var body: some View {
         // Form padrão do sistema: seções com cabeçalho nativo e tudo rolando junto em telas baixas.
+        // O nome vem primeiro (é o único passo obrigatório); a capa já começa preenchida.
         Form{
+            Section("Catalog title"){
+                TextField("Write something (\(limitTxt) max)", text: $catalogViewModel.catalogTitle)
+                    .accessibilityLabel("Catalog title")
+                    .focused($isTitleFocused)
+                    .submitLabel(.done)
+                    // "OK" do teclado cria (ou salva) direto; sem nome, só fecha o teclado.
+                    .onSubmit{
+                        if catalogViewModel.catalogTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                            isTitleFocused = false
+                        } else {
+                            save()
+                        }
+                    }
+                    .onChange(of: catalogViewModel.catalogTitle, {
+                        catalogViewModel.catalogTitle = String(catalogViewModel.catalogTitle.prefix(limitTxt))
+                    })
+            }
+            // Catálogo novo: já pode começar com as fotos de um álbum ou de um período.
+            if !isEditing {
+                StartingPhotosSection(model: catalogViewModel)
+            }
             Section("Cover"){
                 coverPicker
                     .frame(maxWidth: .infinity)
                     .listRowInsets(EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16))
-            }
-            Section("Presets"){
                 ScrollView(.horizontal , showsIndicators: false){
                     HStack(spacing: 14){
+                        // Primeiro o "+", para ficar claro que dá para usar uma foto ou vídeo da galeria.
+                        addCoverTile
+                            .modifier(CoverTileWidth(isCompactHeight: isCompactHeight))
+                        // A foto/vídeo que o usuário escolheu continua aqui depois de trocar por uma capa pronta.
+                        if let custom = catalogViewModel.customCover {
+                            customCoverTile(custom)
+                                .modifier(CoverTileWidth(isCompactHeight: isCompactHeight))
+                        }
                         ForEach(CoverPreset.all){ preset in
                             PresetsView(preset: preset,
                                         isSelected: catalogViewModel.cover == .preset(preset.id)){
                                 catalogViewModel.choosePreset(preset)
                             }
-                            // 2 de cada 5 "colunas": ~2,5 presets visíveis em qualquer iPhone em pé.
-                            // Deitado (altura compacta), ~4,5, para não virarem blocos enormes.
-                            .containerRelativeFrame(.horizontal, count: isCompactHeight ? 9 : 5,
-                                                    span: 2, spacing: 14)
+                            .modifier(CoverTileWidth(isCompactHeight: isCompactHeight))
                         }
                     }
                 }
             }
-            Section("Catalog title"){
-                TextField("Write something (\(limitTxt) max)", text: $catalogViewModel.catalogTitle)
-                    .accessibilityLabel("Catalog title")
-                    .onChange(of: catalogViewModel.catalogTitle, {
-                        catalogViewModel.catalogTitle = String(catalogViewModel.catalogTitle.prefix(limitTxt))
-                    })
-            }
+        }
+        .scrollDismissesKeyboard(.interactively)
+        // Catálogo novo: o teclado já abre no nome, como "Novo Álbum" no app Fotos.
+        .task{
+            guard !isEditing else { return }
+            try? await Task.sleep(for: .milliseconds(350)) // espera a sheet terminar de subir
+            isTitleFocused = true
         }
         .navigationTitle(isEditing ? Text("Edit Catalog") : Text("Create Your Catalog"))
         .navigationBarTitleDisplayMode(.inline)
@@ -132,6 +161,51 @@ struct SheetCatalogView: View{
         .accessibilityHint("Opens your library to choose a photo or a video for the cover")
     }
 
+    /// Cartão com um "+": abre a galeria para escolher uma foto ou vídeo como capa.
+    private var addCoverTile: some View{
+        PhotosPicker(selection: $catalogViewModel.selectedPickerImage,
+                     matching: .any(of: [.images, .videos])){
+            RoundedRectangle(cornerRadius: 15, style: .continuous)
+                .fill(.fill.tertiary)
+                .aspectRatio(131.0 / 80.0, contentMode: .fit)
+                .overlay{
+                    if catalogViewModel.isLoadingCover {
+                        ProgressView()
+                    } else {
+                        Image(systemName: "plus")
+                            .font(.title2.weight(.semibold))
+                            .foregroundStyle(.tint)
+                    }
+                }
+        }
+        .buttonStyle(.plain)
+        .disabled(catalogViewModel.isLoadingCover)
+        .accessibilityLabel("Choose a photo or video")
+        .accessibilityHint("Opens your library to choose a photo or a video for the cover")
+    }
+
+    /// A foto ou vídeo do usuário, no mesmo formato das capas prontas. Tocar volta a usá-la.
+    private func customCoverTile(_ custom: CoverChoice) -> some View{
+        let isSelected = catalogViewModel.cover == custom
+        let shape = RoundedRectangle(cornerRadius: 15, style: .continuous)
+        return Button{
+            catalogViewModel.chooseCustom()
+        } label: {
+            Color.clear
+                .aspectRatio(131.0 / 80.0, contentMode: .fit)
+                .overlay{ CoverView(cover: custom) }
+                .clipShape(shape)
+                .overlay{
+                    if isSelected {
+                        shape.strokeBorder(Color.highlight, lineWidth: 4)
+                    }
+                }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Your photo or video")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
     private var coverDescription: String {
         switch catalogViewModel.cover {
         case .image: String(localized: "Photo")
@@ -154,6 +228,7 @@ struct SheetCatalogView: View{
             return
         }
         do{
+            var created: CatalogModel?
             if let catalogo = catalogToEdit {
                 catalogo.title = title
                 try catalogo.setCover(cover)
@@ -161,16 +236,44 @@ struct SheetCatalogView: View{
                 let catalogo = CatalogModel(title: title, imageShown: nil)
                 try catalogo.setCover(cover)
                 context.insert(catalogo)
-                // Pede a permissão de notificação num momento que faz sentido: logo depois do primeiro catálogo.
-                Reminder.requestPermission()
+                addStartingPhotos(to: catalogo)
+                created = catalogo
             }
             try context.save()
+            if let created { onCreate(created) }
             dismiss()
         } catch{
             print("Erro ao salvar o catálogo: \(error.localizedDescription)")
             alertMessage = String(localized: "Couldn't save the catalog.")
             showingAlert = true
         }
+    }
+}
+
+private extension SheetCatalogView{
+    /// Fotos do álbum ou do período escolhido, na ordem em que foram tiradas.
+    func addStartingPhotos(to catalogo: CatalogModel){
+        let ids = catalogViewModel.startingPhotoIDs
+        guard catalogViewModel.photoSource != .none, !ids.isEmpty else { return }
+        // A ordem do catálogo é a de `addedAt`: cada foto ganha um instante seguido do anterior.
+        let base = Date.now
+        for (index, id) in ids.enumerated() {
+            let photo = Photo(assetID: id)
+            photo.addedAt = base.addingTimeInterval(Double(index) * 0.001)
+            catalogo.photos.append(photo)
+        }
+        // Como ao adicionar as primeiras fotos pela galeria: o lembrete é sobre fotos sem escolher.
+        Reminder.requestPermission()
+    }
+}
+
+/// Largura de cada cartão da fileira de capas: 2 de cada 5 "colunas" (~2,5 visíveis em qualquer
+/// iPhone em pé). Deitado (altura compacta), ~4,5, para não virarem blocos enormes.
+private struct CoverTileWidth: ViewModifier{
+    let isCompactHeight: Bool
+
+    func body(content: Content) -> some View{
+        content.containerRelativeFrame(.horizontal, count: isCompactHeight ? 9 : 5, span: 2, spacing: 14)
     }
 }
 

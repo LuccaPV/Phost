@@ -4,6 +4,7 @@
 //
 
 import Photos
+import ImageIO
 import UIKit
 import UniformTypeIdentifiers
 
@@ -64,32 +65,162 @@ enum PhotoLibrary {
             : CGSize(width: box.height * ratio, height: box.height)
     }
 
-    /// Brilho médio (0 = preto, 1 = branco) das bordas da foto, que é onde a moldura encosta.
-    /// Usado para trocar a moldura das escolhidas por cinza quando ela sumiria contra a foto.
-    static func edgeLuminance(for assetID: String) async -> Double? {
-        guard let cgImage = await image(for: assetID, targetSize: CGSize(width: 32, height: 32))?.cgImage else {
-            return nil
+    /// O usuário deu acesso só a algumas fotos (acesso limitado).
+    static var isLimited: Bool {
+        PHPhotoLibrary.authorizationStatus(for: .readWrite) == .limited
+    }
+
+    /// IDs que a galeria não devolve mais: a foto foi apagada ou, no acesso limitado, não está
+    /// entre as liberadas para o app. Só lê os metadados (rápido).
+    static func missingIDs(in assetIDs: [String]) -> Set<String> {
+        guard !assetIDs.isEmpty else { return [] }
+        var found = Set<String>()
+        PHAsset.fetchAssets(withLocalIdentifiers: assetIDs, options: nil).enumerateObjects { asset, _, _ in
+            found.insert(asset.localIdentifier)
         }
-        let side = 16
-        var pixels = [UInt8](repeating: 0, count: side * side * 4)
-        let drew = pixels.withUnsafeMutableBytes { buffer -> Bool in
-            guard let context = CGContext(data: buffer.baseAddress, width: side, height: side,
-                                          bitsPerComponent: 8, bytesPerRow: side * 4,
-                                          space: CGColorSpaceCreateDeviceRGB(),
-                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
-            context.draw(cgImage, in: CGRect(x: 0, y: 0, width: side, height: side))
-            return true
+        return Set(assetIDs).subtracting(found)
+    }
+
+    /// Abre a tela do sistema para escolher quais fotos o app pode ver (acesso limitado).
+    /// `onDone` roda quando ela fecha.
+    @MainActor static func presentLimitedPicker(onDone: @escaping @MainActor () -> Void) {
+        guard let top = topViewController() else { return }
+        PHPhotoLibrary.shared().presentLimitedLibraryPicker(from: top) { _ in
+            Task { @MainActor in onDone() }
         }
-        guard drew else { return nil }
-        var sum = 0.0, count = 0.0
-        for y in 0..<side {
-            for x in 0..<side where x == 0 || y == 0 || x == side - 1 || y == side - 1 {
-                let i = (y * side + x) * 4
-                sum += 0.2126 * Double(pixels[i]) + 0.7152 * Double(pixels[i + 1]) + 0.0722 * Double(pixels[i + 2])
-                count += 1
+    }
+
+    @MainActor static func topViewController() -> UIViewController? {
+        guard let window = UIApplication.shared.connectedScenes
+                .compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first,
+              var top = window.rootViewController else { return nil }
+        while let presented = top.presentedViewController { top = presented }
+        return top
+    }
+
+    // MARK: Mudar a galeria
+
+    /// Põe as fotos num álbum do app Fotos. Usa o álbum `albumID` se ele ainda existir; senão cria
+    /// um com `title`. Fotos que já estão no álbum não entram de novo. Devolve o ID do álbum.
+    static func addToAlbum(_ assetIDs: [String], albumID: String?, title: String) async throws -> String {
+        let existing = albumID.flatMap {
+            PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [$0], options: nil).firstObject
+        }
+        var inAlbum = Set<String>()
+        if let existing {
+            PHAsset.fetchAssets(in: existing, options: nil).enumerateObjects { asset, _, _ in
+                inAlbum.insert(asset.localIdentifier)
             }
         }
-        return sum / count / 255
+        let adding = assets(for: assetIDs.filter { !inAlbum.contains($0) })
+        let created = CreatedAlbum()
+        try await PHPhotoLibrary.shared().performChanges {
+            let request: PHAssetCollectionChangeRequest?
+            if let existing {
+                request = PHAssetCollectionChangeRequest(for: existing)
+            } else {
+                let creation = PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: title)
+                created.id = creation.placeholderForCreatedAssetCollection.localIdentifier
+                request = creation
+            }
+            if !adding.isEmpty { request?.addAssets(adding as NSArray) }
+        }
+        return existing?.localIdentifier ?? created.id ?? ""
+    }
+
+    /// Guarda o ID do álbum criado dentro do bloco de mudanças da galeria.
+    private final class CreatedAlbum: @unchecked Sendable { var id: String? }
+
+    /// Marca as fotos como favoritas no app Fotos (o coração).
+    static func favorite(_ assetIDs: [String]) async throws {
+        let targets = assets(for: assetIDs).filter { !$0.isFavorite }
+        guard !targets.isEmpty else { return }
+        try await PHPhotoLibrary.shared().performChanges {
+            for asset in targets { PHAssetChangeRequest(for: asset).isFavorite = true }
+        }
+    }
+
+    /// Apaga as fotos da galeria. O iOS pede confirmação e elas vão para "Apagados Recentemente".
+    /// Devolve os IDs apagados; vazio se a pessoa cancelou no aviso do sistema.
+    static func delete(_ assetIDs: [String]) async throws -> [String] {
+        let targets = assets(for: assetIDs)
+        guard !targets.isEmpty else { return [] }
+        do {
+            try await PHPhotoLibrary.shared().performChanges {
+                PHAssetChangeRequest.deleteAssets(targets as NSArray)
+            }
+        } catch let error as PHPhotosError where error.code == .userCancelled {
+            return []
+        }
+        return targets.map(\.localIdentifier)
+    }
+
+    // MARK: Começar um catálogo pela galeria
+
+    /// Um álbum do app Fotos que pode virar catálogo.
+    struct Album: Identifiable, Hashable {
+        let id: String
+        let title: String
+        let count: Int
+        /// Foto mais recente do álbum, para a miniatura.
+        let coverID: String?
+    }
+
+    private static func imageOptions() -> PHFetchOptions {
+        let options = PHFetchOptions()
+        options.predicate = NSPredicate(format: "mediaType == %d", PHAssetMediaType.image.rawValue)
+        options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: true)]
+        return options
+    }
+
+    /// Álbuns com fotos: alguns inteligentes do Fotos (Favoritas, Selfies…) e depois os do usuário.
+    static func albums() -> [Album] {
+        var result: [Album] = []
+        let smart: [PHAssetCollectionSubtype] = [.smartAlbumFavorites, .smartAlbumRecentlyAdded,
+                                                 .smartAlbumSelfPortraits, .smartAlbumDepthEffect,
+                                                 .smartAlbumScreenshots]
+        func append(_ collection: PHAssetCollection) {
+            let photos = PHAsset.fetchAssets(in: collection, options: imageOptions())
+            guard photos.count > 0 else { return }
+            result.append(Album(id: collection.localIdentifier,
+                                title: collection.localizedTitle ?? "",
+                                count: photos.count,
+                                coverID: photos.lastObject?.localIdentifier))
+        }
+        for subtype in smart {
+            PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: subtype, options: nil)
+                .enumerateObjects { collection, _, _ in append(collection) }
+        }
+        PHAssetCollection.fetchAssetCollections(with: .album, subtype: .any, options: nil)
+            .enumerateObjects { collection, _, _ in append(collection) }
+        return result
+    }
+
+    /// Fotos de um álbum, da mais antiga para a mais nova.
+    static func imageIDs(inAlbum albumID: String) -> [String] {
+        guard let album = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [albumID], options: nil).firstObject
+        else { return [] }
+        var ids: [String] = []
+        PHAsset.fetchAssets(in: album, options: imageOptions()).enumerateObjects { asset, _, _ in
+            ids.append(asset.localIdentifier)
+        }
+        return ids
+    }
+
+    /// Fotos tiradas entre os dois dias (inclusive), da mais antiga para a mais nova.
+    static func imageIDs(from start: Date, to end: Date) -> [String] {
+        let calendar = Calendar.current
+        let first = calendar.startOfDay(for: min(start, end))
+        guard let afterLast = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: max(start, end)))
+        else { return [] }
+        let options = imageOptions()
+        options.predicate = NSPredicate(format: "mediaType == %d AND creationDate >= %@ AND creationDate < %@",
+                                        PHAssetMediaType.image.rawValue, first as NSDate, afterLast as NSDate)
+        var ids: [String] = []
+        PHAsset.fetchAssets(with: options).enumerateObjects { asset, _, _ in
+            ids.append(asset.localIdentifier)
+        }
+        return ids
     }
 
     // MARK: Exportar
@@ -160,15 +291,19 @@ enum PhotoLibrary {
         return assetIDs.compactMap { byID[$0] }
     }
 
-    /// Gera um JPEG pequeno a partir dos bytes da imagem, para usar como capa do catálogo.
-    static func thumbnailData(from data: Data, maxSide: CGFloat = 400) -> Data? {
-        guard let image = UIImage(data: data) else { return nil }
-        let scale = min(1, maxSide / max(image.size.width, image.size.height))
-        let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        return UIGraphicsImageRenderer(size: size, format: format).jpegData(withCompressionQuality: 0.8) { _ in
-            image.draw(in: CGRect(origin: .zero, size: size))
-        }
+    /// Gera o JPEG da capa do catálogo a partir dos bytes da foto.
+    /// 1200 px no lado maior: a capa aparece com até ~320 pt de largura (a 3x, 960 px), então fica
+    /// nítida em qualquer lugar sem guardar a foto inteira. Antes eram 400 px, e a capa saía borrada.
+    /// O ImageIO reduz direto do arquivo (sem abrir a foto de 12 MP inteira na memória) e já aplica
+    /// a orientação da câmera.
+    static func thumbnailData(from data: Data, maxSide: CGFloat = 1200) -> Data? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxSide,
+        ]
+        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        return UIImage(cgImage: image).jpegData(compressionQuality: 0.85)
     }
 }
