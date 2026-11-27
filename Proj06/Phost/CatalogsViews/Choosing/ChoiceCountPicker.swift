@@ -13,7 +13,7 @@ struct ChoiceCountPicker: View {
 
     /// Opções prontas. Cada uma precisa de pelo menos uma foto a mais que o número pedido
     /// (escolher 3 entre 3 não é escolher nada); sem isso, a opção fica escura.
-    private static let options = [1, 3, 5]
+    static let options = [1, 3, 5]
     /// Quanto tempo o aviso fica na tela. Enquanto ele aparece, novos toques são ignorados
     /// (é o "cooldown"), para os avisos não se acumularem.
     private static let warningDuration: Duration = .seconds(2)
@@ -90,7 +90,7 @@ struct ChoiceCountPicker: View {
         return GeometryReader{ geo in
             ScrollView(.horizontal, showsIndicators: false){
                 HStack(spacing: 10){
-                    ForEach(catalogo.sortedPhotos.filter { $0.isKept == true }.prefix(30)){ photo in
+                    ForEach(catalogo.keptPhotos.prefix(30)){ photo in
                         AssetImage(assetID: photo.assetID, pointSize: tile, mode: .fitOverBlur)
                             .frame(width: tile.width, height: tile.height)
                             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))

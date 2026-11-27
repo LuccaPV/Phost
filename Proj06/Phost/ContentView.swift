@@ -20,9 +20,12 @@ struct ContentView: View {
                     // O usuário voltou: o lembrete não é mais necessário.
                     Reminder.cancel()
                 case .background:
-                    // Só lembra se ainda houver fotos sem escolher.
-                    if catalogs.contains(where: { $0.photos.contains { $0.isKept == nil } }) {
-                        Reminder.schedule()
+                    // Só lembra se ainda houver fotos sem escolher; fala do catálogo com mais delas.
+                    let pending = catalogs
+                        .map { (catalog: $0, count: $0.undecidedPhotos.count) }
+                        .max { $0.count < $1.count }
+                    if let pending, pending.count > 0 {
+                        Reminder.schedule(catalogTitle: pending.catalog.title, pendingPhotos: pending.count)
                     }
                 default:
                     break

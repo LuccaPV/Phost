@@ -21,6 +21,56 @@
         }
       }
     },
+    "%@, %@": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "%lld chosen": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld chosen"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld chosen"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld escolhida"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld escolhidas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld images": {
       "localizations": {
         "en": {
@@ -66,6 +116,46 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "Nenhuma foto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld left": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld left"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld left"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Falta %lld"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Faltam %lld"
                 }
               }
             }
@@ -135,6 +225,126 @@
         }
       }
     },
+    "%lld photos are no longer in your library": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld photo is no longer in your library"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld photos are no longer in your library"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld foto não está mais na galeria"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld fotos não estão mais na galeria"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld photos aren't shared with Phost": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld photo isn't shared with Phost"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld photos aren't shared with Phost"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld foto não está liberada para o Phost"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld fotos não estão liberadas para o Phost"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld photos deleted from your library": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld photo deleted from your library"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld photos deleted from your library"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld foto apagada da galeria"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld fotos apagadas da galeria"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld photos moved here": {
       "localizations": {
         "pt-BR": {
@@ -146,12 +356,91 @@
       }
     },
     "%lld photos moved to “%@”": {
-      "extractionState": "stale",
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld fotos movidas para “%@”"
+          }
+        }
+      }
+    },
+    "%lld photos still to choose": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld photo still to choose"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld photos still to choose"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ainda falta %lld foto para escolher"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Ainda faltam %lld fotos para escolher"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld photos will be added": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld photo will be added"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld photos will be added"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld foto será adicionada"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld fotos serão adicionadas"
+                }
+              }
+            }
           }
         }
       }
@@ -176,12 +465,102 @@
         }
       }
     },
+    "A period": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um período"
+          }
+        }
+      }
+    },
     "Add photos": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Adicionar fotos"
+          }
+        }
+      }
+    },
+    "Add to Favorites": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar às Favoritas"
+          }
+        }
+      }
+    },
+    "Add to Photos": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar ao Fotos"
+          }
+        }
+      }
+    },
+    "Added to Favorites": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionado às Favoritas"
+          }
+        }
+      }
+    },
+    "Added to “%@” in Photos": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionado a “%@” no Fotos"
+          }
+        }
+      }
+    },
+    "Album": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Álbum"
+          }
+        }
+      }
+    },
+    "Album “%@”": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Álbum “%@”"
+          }
+        }
+      }
+    },
+    "Albums": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Álbuns"
+          }
+        }
+      }
+    },
+    "Albums you create in the Photos app show up here.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os álbuns que você cria no app Fotos aparecem aqui."
           }
         }
       }
@@ -196,12 +575,42 @@
         }
       }
     },
+    "Allow access to your photos in Settings to use this.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permita o acesso às suas fotos nos Ajustes para usar isto."
+          }
+        }
+      }
+    },
+    "An album": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um álbum"
+          }
+        }
+      }
+    },
     "Animated": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Animado"
+          }
+        }
+      }
+    },
+    "Brings back the last photo you decided": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traz de volta a última foto que você decidiu"
           }
         }
       }
@@ -226,6 +635,16 @@
         }
       }
     },
+    "Choose": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolher"
+          }
+        }
+      }
+    },
     "Choose a cover for your catalog!": {
       "localizations": {
         "pt-BR": {
@@ -246,12 +665,32 @@
         }
       }
     },
+    "Choose photos": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolher fotos"
+          }
+        }
+      }
+    },
     "Chosen photo": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Foto escolhida"
+          }
+        }
+      }
+    },
+    "Chosen photo highlighted": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto escolhida em destaque"
           }
         }
       }
@@ -276,12 +715,22 @@
         }
       }
     },
-    "Come back to your project 😃": {
+    "Close": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Venha continuar seu projeto 😃"
+            "value": "Fechar"
+          }
+        }
+      }
+    },
+    "Compare with others": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparar com outras"
           }
         }
       }
@@ -356,6 +805,16 @@
         }
       }
     },
+    "Couldn't update your library": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível alterar a galeria"
+          }
+        }
+      }
+    },
     "Couldn't use this file as a cover.": {
       "localizations": {
         "pt-BR": {
@@ -372,6 +831,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Capa"
+          }
+        }
+      }
+    },
+    "Covers": {
+      "extractionState": "stale",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capas"
           }
         }
       }
@@ -426,6 +896,46 @@
         }
       }
     },
+    "Delete %lld photos from your library?": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Delete %lld photo from your library?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Delete %lld photos from your library?"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Apagar %lld foto da galeria?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Apagar %lld fotos da galeria?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Delete catalog": {
       "localizations": {
         "pt-BR": {
@@ -436,12 +946,42 @@
         }
       }
     },
+    "Delete discarded photos": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar fotos descartadas"
+          }
+        }
+      }
+    },
+    "Delete from library": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar da galeria"
+          }
+        }
+      }
+    },
     "Delete “%@”?": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Apagar “%@”?"
+          }
+        }
+      }
+    },
+    "Discard": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar"
           }
         }
       }
@@ -476,16 +1016,6 @@
         }
       }
     },
-    "Drag the bottom photo to the side to see them side by side": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arraste a foto de baixo para o lado para ver as duas lado a lado"
-          }
-        }
-      }
-    },
     "Drag the new photo onto a pick to compare the two": {
       "localizations": {
         "pt-BR": {
@@ -496,12 +1026,22 @@
         }
       }
     },
-    "Drag the selected photos to another catalog to move them": {
+    "Drag the new photo up, down or to the sides to move it": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Segure e arraste as fotos selecionadas até outro catálogo para movê-las"
+            "value": "Arraste a foto nova para cima, para baixo ou para os lados para mudá-la de lugar"
+          }
+        }
+      }
+    },
+    "Drag to another catalog": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arraste até outro catálogo"
           }
         }
       }
@@ -522,6 +1062,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Editar catálogo"
+          }
+        }
+      }
+    },
+    "Export": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar"
+          }
+        }
+      }
+    },
+    "Favorites": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favoritas"
+          }
+        }
+      }
+    },
+    "From": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De"
           }
         }
       }
@@ -556,22 +1126,22 @@
         }
       }
     },
+    "In progress": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em andamento"
+          }
+        }
+      }
+    },
     "Ink": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Tinta"
-          }
-        }
-      }
-    },
-    "It's been more than 3 days since you last visited your projects": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Faz mais de 3 dias que você tem projetos não visitados"
           }
         }
       }
@@ -646,12 +1216,72 @@
         }
       }
     },
+    "Marked as discarded": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcada como descartada"
+          }
+        }
+      }
+    },
+    "Marked as kept": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcada como mantida"
+          }
+        }
+      }
+    },
     "More": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Mais"
+          }
+        }
+      }
+    },
+    "Move the new photo above": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mover a foto nova para cima"
+          }
+        }
+      }
+    },
+    "Move the new photo below": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mover a foto nova para baixo"
+          }
+        }
+      }
+    },
+    "Move the new photo to the left": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mover a foto nova para a esquerda"
+          }
+        }
+      }
+    },
+    "Move the new photo to the right": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mover a foto nova para a direita"
           }
         }
       }
@@ -686,12 +1316,52 @@
         }
       }
     },
+    "No albums": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum álbum"
+          }
+        }
+      }
+    },
     "No catalogs yet": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Nenhum catálogo ainda"
+          }
+        }
+      }
+    },
+    "No chosen photos": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhuma foto escolhida"
+          }
+        }
+      }
+    },
+    "No discarded photos": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhuma foto descartada"
+          }
+        }
+      }
+    },
+    "No photos": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhuma foto"
           }
         }
       }
@@ -766,6 +1436,26 @@
         }
       }
     },
+    "Opens the photo in full screen": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre a foto em tela cheia"
+          }
+        }
+      }
+    },
+    "Opens the photo in full screen to zoom in": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre a foto em tela cheia para ampliar"
+          }
+        }
+      }
+    },
     "Opens your library to choose a photo or a video for the cover": {
       "localizations": {
         "pt-BR": {
@@ -816,6 +1506,16 @@
         }
       }
     },
+    "Photo brought back": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto trazida de volta"
+          }
+        }
+      }
+    },
     "Photo moved here": {
       "localizations": {
         "pt-BR": {
@@ -827,7 +1527,6 @@
       }
     },
     "Photo moved to “%@”": {
-      "extractionState": "stale",
       "localizations": {
         "pt-BR": {
           "stringUnit": {
@@ -843,6 +1542,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Foto não encontrada na galeria"
+          }
+        }
+      }
+    },
+    "Photos": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotos"
+          }
+        }
+      }
+    },
+    "Photos to choose": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotos a escolher"
           }
         }
       }
@@ -893,16 +1612,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Preparando fotos…"
-          }
-        }
-      }
-    },
-    "Presets": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Capas prontas"
           }
         }
       }
@@ -987,16 +1696,6 @@
         }
       }
     },
-    "See all picks": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ver todas"
-          }
-        }
-      }
-    },
     "Select": {
       "localizations": {
         "pt-BR": {
@@ -1067,22 +1766,32 @@
         }
       }
     },
-    "Show one above the other": {
+    "Show": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mostrar uma em cima da outra"
+            "value": "Mostrar"
           }
         }
       }
     },
-    "Show side by side": {
+    "Show in catalog": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mostrar lado a lado"
+            "value": "Visualizar no catálogo"
+          }
+        }
+      }
+    },
+    "Show photo %lld in catalog": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visualizar foto %lld no catálogo"
           }
         }
       }
@@ -1137,12 +1846,32 @@
         }
       }
     },
+    "Start from an album or a period in Photos, or pick photos one by one after creating.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comece por um álbum ou um período do Fotos, ou escolha as fotos uma a uma depois de criar."
+          }
+        }
+      }
+    },
     "Start over": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Recomeçar"
+          }
+        }
+      }
+    },
+    "Start with": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Começar com"
           }
         }
       }
@@ -1157,22 +1886,22 @@
         }
       }
     },
-    "Tap the photo you want to keep": {
+    "Tap a pick to compare it with the new photo": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toque na foto que você quer manter"
+            "value": "Toque numa escolhida para compará-la com a foto nova"
           }
         }
       }
     },
-    "Tap the photo you want to remove": {
+    "Tap the photo you'd like to keep. Touch and hold to enlarge both.": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toque na foto que você quer tirar"
+            "value": "Toque na foto que você gostaria de manter. Segure para ampliar as duas."
           }
         }
       }
@@ -1183,6 +1912,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "As fotos continuam na sua galeria."
+          }
+        }
+      }
+    },
+    "They'll move to Recently Deleted in the Photos app and leave every catalog they're in.": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elas vão para Apagados Recentemente no app Fotos e saem de todos os catálogos em que estão."
+          }
+        }
+      }
+    },
+    "To": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Até"
           }
         }
       }
@@ -1217,6 +1966,16 @@
         }
       }
     },
+    "Undo": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desfazer"
+          }
+        }
+      }
+    },
     "Uses this animated design as the catalog cover": {
       "localizations": {
         "pt-BR": {
@@ -1247,22 +2006,22 @@
         }
       }
     },
+    "View selection": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visualizar seleção"
+          }
+        }
+      }
+    },
     "When you have photos in this catalog they will be displayed here": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Quando este catálogo tiver fotos, elas aparecerão aqui"
-          }
-        }
-      }
-    },
-    "Which one goes?": {
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Qual sai?"
           }
         }
       }
@@ -1307,12 +2066,90 @@
         }
       }
     },
+    "Your photo or video": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua foto ou vídeo"
+          }
+        }
+      }
+    },
     "Your picks so far": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
             "value": "Suas escolhidas até agora"
+          }
+        }
+      }
+    },
+    "Zoom in": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ampliar"
+          }
+        }
+      }
+    },
+    "filter.all": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas"
+          }
+        }
+      }
+    },
+    "filter.chosen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chosen"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolhidas"
+          }
+        }
+      }
+    },
+    "filter.discarded": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discarded"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartadas"
+          }
+        }
+      }
+    },
+    "“%@” is waiting for you": {
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” está esperando você"
           }
         }
       }

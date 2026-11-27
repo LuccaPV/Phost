@@ -10,7 +10,13 @@ import SwiftData
 @Model
 final class CatalogModel {
     var title: String
-    /// Miniatura pequena (JPEG) da capa, guardada no app para a home abrir rápido
+    /// Quando o catálogo foi criado: a Home mostra os mais novos primeiro. Catálogos de antes deste
+    /// campo ganham a data da atualização do app (e empatam; aí vale a ordem do nome).
+    var createdAt: Date = Date.now
+    /// Álbum do app Fotos onde as escolhidas foram postas ("Adicionar a um álbum no Fotos").
+    /// Guardado para as próximas irem para o mesmo álbum, mesmo que o catálogo mude de nome.
+    var photosAlbumID: String? = nil
+    /// JPEG da capa (até 1200 px), guardado no app para a home abrir rápido
     /// mesmo sem acesso à galeria. Se a capa for um vídeo, é o primeiro quadro dele.
     var imageShown: Data?
     /// Capa animada pronta (`CoverPreset.id`). Quando existe, tem prioridade sobre a imagem.
@@ -34,6 +40,16 @@ final class CatalogModel {
     /// Relacionamentos no SwiftData não têm ordem garantida, então ordenamos pela data em que foram adicionadas.
     var sortedPhotos: [Photo] {
         photos.sorted { $0.addedAt < $1.addedAt }
+    }
+
+    /// Fotos escolhidas (✓), na ordem em que entraram.
+    var keptPhotos: [Photo] {
+        sortedPhotos.filter { $0.isKept == true }
+    }
+
+    /// Fotos ainda sem ✓ nem ✗, na ordem em que entraram.
+    var undecidedPhotos: [Photo] {
+        sortedPhotos.filter { $0.isKept == nil }
     }
 
     /// Ordem do grid: as fotos escolhidas (✓) primeiro, depois o resto, cada grupo na ordem em que entrou.
@@ -60,6 +76,13 @@ final class CatalogModel {
     /// Há uma escolha começada e ainda não terminada.
     var isChoiceInProgress: Bool {
         hasChoices && !(isChoiceFinished && !hasUndecided)
+    }
+
+    /// Apaga o catálogo e o clipe da capa em vídeo, se houver (o arquivo fica fora do SwiftData).
+    /// As fotos vão junto pela regra de cascata; na galeria elas continuam.
+    func delete(from context: ModelContext) {
+        if let coverVideoFile { CoverStorage.remove(coverVideoFile) }
+        context.delete(self)
     }
 
     /// Tira todos os ✓ e ✗: a próxima escolha começa da primeira leva, com todas as fotos.

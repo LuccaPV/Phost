@@ -9,7 +9,10 @@ import SwiftData
 
 struct YourCatalogsView: View{
     @Environment(\.modelContext) private var context
-    @Query var catalogs: [CatalogModel]
+    /// Mais novos primeiro. Sem ordem, o SwiftData não garante nenhuma e os catálogos trocavam de lugar.
+    @Query(sort: [SortDescriptor(\CatalogModel.createdAt, order: .reverse),
+                  SortDescriptor(\CatalogModel.title)])
+    var catalogs: [CatalogModel]
     @State private var showingCreate = false
     /// Catálogo esperando confirmação para ser apagado.
     @State private var catalogToDelete: CatalogModel?
@@ -20,6 +23,12 @@ struct YourCatalogsView: View{
     @State private var dropTarget: PersistentIdentifier?
     /// Muda a cada soltar que deu certo: dispara a vibração.
     @State private var dropCount = 0
+    /// Muda ao puxar a biblioteca para baixo: recria os players das capas em vídeo.
+    @State private var videoRefresh = 0
+    /// Catálogos abertos (a pilha da navegação).
+    @State private var path: [CatalogModel] = []
+    /// Catálogo criado agora: abre sozinho quando a sheet fecha, já com a galeria aberta.
+    @State private var justCreated: CatalogModel?
 
     /// Grade como a aba "Álbuns" do Fotos: 2 colunas em qualquer iPhone em pé,
     /// mais em paisagem, e 1 coluna com texto de tamanho de acessibilidade.
@@ -30,11 +39,11 @@ struct YourCatalogsView: View{
     }
 
     var body: some View{
-        NavigationStack(){
+        NavigationStack(path: $path){
             ScrollView{
                 LazyVGrid(columns: columns, alignment: .leading, spacing: 20){
                     ForEach(catalogs){catalogo in
-                        NavigationLink(destination: InsideCatalogView(catalogo: catalogo)){
+                        NavigationLink(value: catalogo){
                             let isTarget = dropTarget == catalogo.persistentModelID
                             CatalogView(catalogo: catalogo)
                                 // Caixa verde em volta da capa e do nome, com folga para não encostar no texto.
@@ -61,9 +70,12 @@ struct YourCatalogsView: View{
                             onDrop: { moved in
                                 guard moved > 0 else { return }
                                 dropCount += 1
-                                AccessibilityNotification.Announcement(String(localized: moved == 1
-                                    ? "Photo moved to “\(catalogo.title)”"
-                                    : "\(moved) photos moved to “\(catalogo.title)”")).post()
+                                // Um String(localized:) por texto: dentro de um ternário o Xcode não os
+                                // extrai para o Localizable (ficavam marcados como sem uso).
+                                let announcement = moved == 1
+                                    ? String(localized: "Photo moved to “\(catalogo.title)”")
+                                    : String(localized: "\(moved) photos moved to “\(catalogo.title)”")
+                                AccessibilityNotification.Announcement(announcement).post()
                             }))
                         // Segurar o álbum mostra as ações, como no app Fotos.
                         .contextMenu{
@@ -85,8 +97,7 @@ struct YourCatalogsView: View{
                                             isPresented: isPresented(catalogo, in: $catalogToDelete),
                                             titleVisibility: .visible){
                             Button("Delete catalog", role: .destructive){
-                                if let video = catalogo.coverVideoFile { CoverStorage.remove(video) }
-                                context.delete(catalogo)
+                                catalogo.delete(from: context)
                                 try? context.save()
                             }
                         } message: {
@@ -111,8 +122,18 @@ struct YourCatalogsView: View{
             }
             // Fora das capas não dá para soltar: o arrasto mostra o 🚫, como dentro de um catálogo.
             .onDrop(of: [PhotoTransfer.type], delegate: NoDropArea())
+            // Puxar para baixo atualiza a biblioteca: as capas em vídeo recomeçam do zero.
+            .refreshable{ videoRefresh += 1 }
+            .environment(\.coverVideoRefresh, videoRefresh)
             .sensoryFeedback(.success, trigger: dropCount)
             .navigationTitle("Your catalogs")
+            .navigationDestination(for: CatalogModel.self){ catalogo in
+                InsideCatalogView(catalogo: catalogo, opensPickerOnAppear: catalogo == justCreated)
+            }
+            // De volta à Home, o catálogo novo deixa de ser novo (não abre a galeria de novo).
+            .onChange(of: path){ _, path in
+                if path.isEmpty { justCreated = nil }
+            }
             .toolbar(content: {
                 ToolbarItem(placement: .topBarTrailing){
                     // Símbolo simples do sistema: no iOS 26 ganha o fundo de vidro da barra automaticamente.
@@ -123,9 +144,12 @@ struct YourCatalogsView: View{
                     .tint(.accentColor)
                 }
             })
-            .sheet(isPresented: $showingCreate){
+            .sheet(isPresented: $showingCreate, onDismiss: {
+                // Criou: entra direto no catálogo, em vez de deixar a pessoa procurar ele na Home.
+                if let justCreated { path = [justCreated] }
+            }){
                 NavigationStack{
-                    SheetCatalogView()
+                    SheetCatalogView(onCreate: { justCreated = $0 })
                 }
             }
             .sheet(item: $catalogToEdit){ catalogo in

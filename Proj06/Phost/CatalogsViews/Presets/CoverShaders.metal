@@ -66,15 +66,6 @@ static float liquidField(float2 position, float2 size, float time) {
     return bands(v, c1, c2, c3, 0.45, 0.78, e);
 }
 
-/// Mesmo fluido, mas só as cristas aparecem: listras claras finas sobre fundo escuro.
-[[ stitchable ]] half4 ink(float2 position, half4 color, float2 size, float time,
-                           half4 c1, half4 c2, half4 c3) {
-    float v = liquidField(position, size, time);
-    float e = pixelStep(v, liquidField(position + float2(1, 0), size, time),
-                           liquidField(position + float2(0, 1), size, time));
-    return bands(v, c1, c2, c3, 0.72, 0.88, e);
-}
-
 static float marbleField(float2 position, float2 size, float time) {
     float2 p = swirl(centered(position, size) * 2.0, time * 0.7);
     return tri(p.x * 3.0 + p.y * 1.5);

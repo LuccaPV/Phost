@@ -5,6 +5,11 @@
 
 import SwiftUI
 
+extension EnvironmentValues {
+    /// Sobe quando a pessoa libera mais fotos (acesso limitado): as `AssetImage` recarregam.
+    @Entry var photoLibraryVersion = 0
+}
+
 /// Mostra uma foto da galeria a partir do `localIdentifier`.
 struct AssetImage: View {
     enum Mode {
@@ -23,6 +28,8 @@ struct AssetImage: View {
     var mode: Mode = .fill
 
     @Environment(\.displayScale) private var displayScale
+    /// Muda quando o acesso à galeria muda: as fotos tentam carregar de novo.
+    @Environment(\.photoLibraryVersion) private var libraryVersion
     @State private var image: UIImage?
     @State private var isMissing = false
 
@@ -33,6 +40,12 @@ struct AssetImage: View {
         cache.countLimit = 150
         return cache
     }()
+
+    /// A última imagem já carregada desta foto, se houver (qualquer tamanho). Serve de prévia
+    /// enquanto a versão maior carrega (o visualizador em tela cheia).
+    static func cached(_ assetID: String) -> UIImage? {
+        cache.object(forKey: assetID as NSString)
+    }
 
     init(assetID: String, pointSize: CGSize = CGSize(width: 150, height: 150), mode: Mode = .fill) {
         self.assetID = assetID
@@ -46,7 +59,7 @@ struct AssetImage: View {
             // O toque fica só dentro do quadro da foto. Sem isso, uma foto muito alta em `.fill`
             // continuava recebendo toques fora do quadro (por cima da foto vizinha).
             .contentShape(Rectangle())
-            .task(id: assetID) {
+            .task(id: "\(assetID)#\(libraryVersion)") {
                 let pixels = CGSize(width: pointSize.width * displayScale, height: pointSize.height * displayScale)
                 let loaded = await PhotoLibrary.image(for: assetID, targetSize: pixels)
                 if let loaded { Self.cache.setObject(loaded, forKey: assetID as NSString) }
@@ -99,5 +112,18 @@ struct AssetImage: View {
                         .overlay(Color.black.opacity(0.15))
                 }
         }
+    }
+}
+
+/// Prévia do menu de segurar uma foto: a foto inteira, no formato dela.
+/// Fica numa view própria para a consulta à galeria (`fittedSize`) só rodar quando a prévia
+/// aparece; escrita direto no `contextMenu`, ela rodava a cada redesenho de cada foto da grade.
+struct PhotoPreview: View {
+    let assetID: String
+
+    var body: some View {
+        let size = PhotoLibrary.fittedSize(for: assetID, in: CGSize(width: 340, height: 460))
+        AssetImage(assetID: assetID, pointSize: size)
+            .frame(width: size.width, height: size.height)
     }
 }

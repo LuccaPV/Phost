@@ -20,3 +20,21 @@ final class Photo {
         self.assetID = assetID
     }
 }
+
+extension Photo {
+    /// Tira as fotos de todos os catálogos (foram apagadas da galeria, então não existem mais).
+    static func removeEverywhere(_ assetIDs: [String], in context: ModelContext) {
+        guard !assetIDs.isEmpty else { return }
+        let ids = assetIDs
+        let descriptor = FetchDescriptor<Photo>(predicate: #Predicate { ids.contains($0.assetID) })
+        do {
+            for photo in try context.fetch(descriptor) {
+                photo.catalog?.photos.removeAll { $0 == photo }
+                context.delete(photo)
+            }
+            try context.save()
+        } catch {
+            print("Erro ao tirar as fotos apagadas dos catálogos: \(error.localizedDescription)")
+        }
+    }
+}
