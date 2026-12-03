@@ -565,12 +565,12 @@
         }
       }
     },
-    "All ✓ and ✗ marks will be removed. The photos stay in the catalog.": {
+    "Your picks will be cleared and you'll choose again from all the photos. No photos leave the catalog.": {
       "localizations": {
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todas as marcações ✓ e ✗ serão removidas. As fotos continuam no catálogo."
+            "value": "Suas escolhas serão apagadas e você vai escolher de novo entre todas as fotos. Nenhuma foto sai do catálogo."
           }
         }
       }

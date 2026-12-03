@@ -564,7 +564,7 @@ struct ChoosingView: View{
                                                 titleVisibility: .visible){
                                 Button("Clear choices", role: .destructive, action: startOver)
                             } message: {
-                                Text("All ✓ and ✗ marks will be removed. The photos stay in the catalog.")
+                                Text("Your picks will be cleared and you'll choose again from all the photos. No photos leave the catalog.")
                             }
                         if !picks.isEmpty { exportMenu }
                     }

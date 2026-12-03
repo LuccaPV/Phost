@@ -85,7 +85,7 @@ final class CatalogModel {
         context.delete(self)
     }
 
-    /// Tira todos os ✓ e ✗: a próxima escolha começa da primeira leva, com todas as fotos.
+    /// Apaga as escolhas e os descartes: a próxima escolha começa da primeira leva, com todas as fotos.
     func resetChoices() {
         for photo in photos { photo.isKept = nil }
         choiceTarget = nil
