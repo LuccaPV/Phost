@@ -20,7 +20,7 @@ and let Phost help you land on the few that are actually worth keeping.
 
 <br/>
 
-<a href="https://apps.apple.com/app/idXXXXXXXXXX">
+<a href="https://apps.apple.com/br/app/phost/id6749024951">
   <img src="https://developer.apple.com/app-store/marketing/guidelines/images/badge-download-on-the-app-store.svg" height="56" alt="Download on the App Store"/>
 </a>
 
